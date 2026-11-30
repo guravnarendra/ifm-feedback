@@ -216,18 +216,26 @@ app.get('/api/status', async (req, res) => {
 // Helper: Sync form to Google Sheets
 async function syncFormToSheets(form, sheetsUrl) {
   const targetUrl = sheetsUrl || getGoogleSheetsUrl();
-  if (!targetUrl || !targetUrl.startsWith('http')) return;
+  if (!targetUrl || !targetUrl.startsWith('http')) {
+    console.warn('[Google Sheets] Cannot sync form: Google Sheets URL is not configured.');
+    return { success: false, error: 'Google Sheets URL not configured' };
+  }
   try {
     const res = await fetch(targetUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'saveForm', data: form, ...form }),
       redirect: 'follow'
     });
     const text = await res.text();
-    console.log(`[Google Sheets] Form synced: ${form.slug} [${res.status}]:`, text);
+    let result = {};
+    try { result = JSON.parse(text); } catch {}
+    const success = res.ok && (result.success === true || result.ok === true);
+    console.log(`[Google Sheets] Form synced: ${form.slug} [${res.status}]:`, text.substring(0, 100));
+    return { success, text };
   } catch (err) {
     console.warn('[Google Sheets] Form sync warning:', err.message);
+    return { success: false, error: err.message };
   }
 }
 
@@ -540,7 +548,7 @@ app.delete('/api/forms/:id', requireAdminAuth, async (req, res) => {
     try {
       await fetch(sheetsUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'deleteForm', id }),
         redirect: 'follow'
       });
@@ -676,7 +684,7 @@ app.delete('/api/submissions/:id', requireAdminAuth, async (req, res) => {
     try {
       await fetch(sheetsUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'deleteSubmission', id }),
         redirect: 'follow'
       });
