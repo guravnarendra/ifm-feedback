@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Feedback Portal — Investing for Mummies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,500&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --navy: #1b3a5f;
+      --navy-deep: #0f2744;
+      --teal: #2a9d8f;
+      --teal-hover: #23877c;
+      --mint: #eef7f5;
+      --mint-border: #cde5e0;
+      --bg: #f8fafc;
+      --ink: #1b3a5f;
+      --mut: #5b6b7e;
+      --line: #dbe6e3;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .font-serif { font-family: 'Lora', serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Modern Gradient Canvas with Lighting & Texture */
+    .gradient-canvas {
+      background-color: #0b1f36;
+      background-image: 
+        radial-gradient(ellipse 90% 60% at 50% 0%, rgba(42, 157, 143, 0.35) 0%, transparent 70%),
+        radial-gradient(circle 450px at 85% 20%, rgba(201, 165, 74, 0.18) 0%, transparent 60%),
+        radial-gradient(circle 400px at 15% 85%, rgba(30, 85, 140, 0.35) 0%, transparent 70%),
+        linear-gradient(165deg, #0d2847 0%, #153e63 35%, #0f414a 70%, #081a2c 100%);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .gradient-canvas::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.2px, transparent 1.2px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, #000 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, #000 30%, transparent 100%);
+    }
+  </style>
+</head>
+<body class="selection:bg-[#2a9d8f] selection:text-white">
+
+  <!-- ================= TOP NAVIGATION ================= -->
+  <header class="sticky top-0 z-50 bg-[#0f2744] text-white border-b border-white/10 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-8 h-[72px] sm:h-[84px] flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="/" aria-label="Investing for Mummies Home" class="inline-flex items-center shrink-0 focus:outline-none focus:ring-2 focus:ring-[#2a9d8f] rounded-xl transition opacity-95 hover:opacity-100">
+        <img src="/ifm-logo.png" alt="Investing for Mummies" class="h-11 sm:h-14 w-auto max-w-[200px] sm:max-w-[260px] object-contain">
+      </a>
+
+      <span class="text-sm sm:text-base font-semibold text-white/80 tracking-wide">Feedback Portal</span>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT (Centered Gradient Canvas) ================= -->
+  <main class="gradient-canvas flex-1 flex flex-col justify-center items-center px-4 py-8 sm:py-12 relative">
+    <div class="max-w-2xl w-full mx-auto relative z-10">
+
+      <!-- Hero Header -->
+      <div class="text-center text-white mb-6 sm:mb-8">
+        <div class="font-serif font-bold leading-tight mb-2 sm:mb-2.5">
+          <span class="block text-[#f3c864] text-3xl sm:text-4xl md:text-5xl tracking-tight">IFM's</span>
+          <h1 class="font-serif font-bold text-3xl sm:text-4xl md:text-5xl text-white tracking-tight mt-1">Feedback Portal</h1>
+        </div>
+
+        <p class="text-xs sm:text-sm md:text-base text-[#d6e4ef] max-w-lg mx-auto leading-relaxed mt-2 sm:mt-2.5">
+          Enter your session feedback code below to get started.
+        </p>
+      </div>
+
+      <!-- Elevated Form Card -->
+      <div class="bg-white rounded-3xl p-5 sm:p-8 border border-white/20 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.45),0_4px_20px_rgba(8,26,44,0.3)] text-[#1b3a5f]">
+
+        <!-- Instruction Notice Box -->
+        <div class="bg-[#eef7f5] border border-[#cde5e0] rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#2a9d8f] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <i data-lucide="qr-code" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+          </div>
+          <div class="text-left text-xs sm:text-sm leading-relaxed">
+            <h2 class="font-bold text-[#1b3a5f] text-sm sm:text-base mb-1">
+              Have a session QR code or link?
+            </h2>
+            <p class="text-[#5b6b7e]">
+              Scan the QR code displayed on your session screen, or enter your unique form code below to start.
+            </p>
+          </div>
+        </div>
+
+        <!-- Section Divider -->
+        <div aria-hidden="true" class="relative my-5 sm:my-6 text-center">
+          <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-[#e2ebe9]"></div>
+          </div>
+          <div class="relative flex justify-center">
+            <span class="bg-white px-3 sm:px-4 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#8b9ba8]">
+              Already have a form code?
+            </span>
+          </div>
+        </div>
+
+        <!-- Feedback Code Entry Form -->
+        <form class="space-y-4" id="feedback-access-form" method="GET" onsubmit="event.preventDefault(); handleRedirect();">
+          <div class="flex flex-col sm:flex-row items-stretch gap-2.5 sm:gap-3">
+            <!-- Code Input Container -->
+            <div class="flex items-center flex-1 bg-white border-[1.5px] border-[#dbe6e3] focus-within:border-[#2a9d8f] focus-within:ring-3 focus-within:ring-[#e0f2ef] rounded-xl sm:rounded-2xl overflow-hidden transition-all duration-150">
+              <span class="pl-3.5 sm:pl-4 pr-1 text-[#8b9ba8] font-mono font-bold text-base sm:text-lg select-none">/</span>
+              <input
+                id="form-code-input"
+                name="form_code"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                required
+                placeholder="e.g. ifm-ss101"
+                aria-label="Enter unique session feedback code"
+                class="w-full h-12 sm:h-13 bg-transparent border-0 focus:ring-0 text-[#1b3a5f] font-mono text-sm sm:text-base placeholder-[#9fb0be] py-2 px-1 focus:outline-none"
+              />
+            </div>
+
+            <!-- Submit CTA Button -->
+            <button
+              type="submit"
+              class="h-12 sm:h-13 px-6 sm:px-7 rounded-xl sm:rounded-2xl bg-[#2a9d8f] hover:bg-[#23877c] active:scale-[0.98] text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-md shadow-[#2a9d8f]/20 transition-all duration-150 cursor-pointer shrink-0"
+            >
+              <span>Go to Form</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= SITE FOOTER ================= -->
+  <footer class="mt-auto bg-[#081a2c] border-t border-white/10 py-4 sm:py-5 text-xs text-white/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-8 flex items-center justify-center text-center">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-white">Investing for Mummies</span>
+        <span class="text-white/40">•</span>
+        <span class="text-white/70">Feedback Portal</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= INTERACTIVE LOGIC ================= -->
+  <script>
+    lucide.createIcons();
+
+    function handleRedirect() {
+      const input = document.getElementById('form-code-input');
+      if (!input) return;
+      const val = input.value.trim().replace(/^\/+/, '');
+      if (val) {
+        window.location.href = '/' + encodeURIComponent(val.toLowerCase());
+      }
+    }
+  </script>
+</body>
+</html>

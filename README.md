@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🌟 IFM Feedback Portal — Investing for Mummies
 
-## Getting Started
+A fast, responsive, and secure workshop feedback collection system built with **Node.js, Express, and Google Sheets Apps Script** webhook synchronization.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🚀 Key Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. **Brand Homepage (`/`)**:
+   - Modern Gradient Canvas with ambient glowing radial lighting and textured micro-dots.
+   - Quick jump session code input (e.g., enter `ifm-ss101` and jump directly to the form).
+   - Guidance box for workshop participants scanning QR codes.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+2. **2-Step Feedback Form (`/:slug`)**:
+   - Dynamic custom slug resolution (e.g., `/ifm-ss101`).
+   - **Step 1 (Feedback Questions First)**:
+     - Centered 5-star rating for overall session experience.
+     - Multiple-choice questions (`mcq`) and open-ended text answers.
+     - Required questions marked with `*`, optional questions with `(Optional)`.
+   - **Step 2 (Participant Details & Consent)**:
+     - Full Name, Age, Mobile Number, and Email Address.
+     - Dual opt-in consent checkboxes:
+       - *"OK to quote my feedback (with my name and company) as a testimonial"*
+       - *"I’d like to receive updates about future sessions and investing tips"*
+   - Instant submission with celebratory confetti animation.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. **Secure Admin Dashboard (`/admin`)**:
+   - **HMAC-SHA256 Signed Cookie Authentication**:
+     - Direct visits redirect to `/admin/login`.
+     - Validates against `ADMIN_AUTH_KEY` configured in `.env`.
+     - Sets a 7-day secure HttpOnly cookie `asba_admin_session`.
+   - **Form CRUD**: Create, view, and manage session feedback forms with auto-generated slugs (`/ifm-ss101`, `/ifm-ss102`, etc.).
+   - **QR Code Generator**: 1-click high-res QR code generator and PNG download for workshop slides.
+   - **Live Submissions & Export**: Filter by form, expand answers, and export responses to CSV.
 
-## Learn More
+4. **Enterprise Google Sheets Sync (`script.gs`)**:
+   - Direct real-time webhook sync to your Google Spreadsheet via Google Apps Script.
+   - Styled tables with Navy headers (`#1B3A5F`), white bold text, row banding, frozen headers, and auto-resized columns.
+   - Dedicated columns for ⭐ Overall Rating, Testimonial Consent, and Marketing Updates.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🛠️ Tech Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Backend**: Node.js & Express.js
+- **Frontend**: Pure Vanilla HTML5, Tailwind CSS CDN, Lucide Icons, Canvas Confetti
+- **Storage & Database**: Google Sheets Webhook (via Apps Script `script.gs`)
+- **Authentication**: HMAC-SHA256 Signed HttpOnly Session Cookie
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 📦 Local Setup & Run
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
+
+2. **Configure Environment (`.env`)**:
+   ```env
+   PORT=3000
+   ADMIN_AUTH_KEY=your_secret_passcode
+   GOOGLE_SHEET_WEBHOOK_URL=https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec
+   ```
+
+3. **Start the server**:
+   ```bash
+   npm start
+   ```
+   Open `http://localhost:3000` in your browser.
+
+---
+
+## ☁️ Deployment (Vercel & Render)
+
+### Deploy to Vercel (Recommended ⚡)
+This repository includes a pre-configured `vercel.json`.
+1. Push this repository to GitHub.
+2. Import the repository in [Vercel](https://vercel.com).
+3. In Project Settings > Environment Variables, add:
+   - `ADMIN_AUTH_KEY` = your secret admin password
+   - `GOOGLE_SHEET_WEBHOOK_URL` = your Google Apps Script web app URL
+4. Click **Deploy**!
+
+### Deploy to Render
+1. Create a new **Web Service** on [Render](https://render.com).
+2. Set Build Command: `npm install`
+3. Set Start Command: `npm start`
+4. Add environment variables `ADMIN_AUTH_KEY` and `GOOGLE_SHEET_WEBHOOK_URL`.

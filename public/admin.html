@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Feedback Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,500&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #1b3a5f;
+      --navy2: #274260;
+      --teal: #2a9d8f;
+      --teal-dark: #23877c;
+      --mint: #e0f2ef;
+      --gold: #c9a54a;
+      --bg: #f7faf9;
+      --ink: #1b3a5f;
+      --mut: #5b6b7e;
+      --line: #dbe6e3;
+    }
+    body { font-family: 'Nunito', system-ui, -apple-system, sans-serif; background-color: var(--bg); color: var(--ink); }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .font-serif { font-family: 'Lora', serif; }
+    .bg-indigo-600 { background-color: var(--teal) !important; }
+    [class~="hover:bg-indigo-700"]:hover { background-color: var(--teal-dark) !important; }
+    .text-indigo-600 { color: var(--teal) !important; }
+    .border-indigo-600 { border-color: var(--teal) !important; }
+    .bg-indigo-50, .bg-indigo-100 { background-color: var(--mint) !important; }
+    .border-indigo-100, .border-indigo-200, [class~="border-indigo-200/80"] { border-color: #b8ddd6 !important; }
+    [class~="focus:ring-indigo-500"]:focus { --tw-ring-color: var(--teal) !important; }
+    [class~="selection:bg-indigo-500"]::selection { background-color: var(--teal) !important; }
+  </style>
+</head>
+<body class="min-h-screen bg-zinc-50 text-zinc-900 flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ================= TOP ADMIN NAVBAR ================= -->
+  <header class="sticky top-0 z-40 bg-[#1b3a5f] text-white border-b border-[#234a73] shadow-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="/" target="_blank" class="shrink-0 flex items-center gap-2" title="View Public Portal">
+          <img src="/ifm-logo.png" alt="Investing for Mummies" class="h-9 sm:h-10 w-auto max-w-[190px] sm:max-w-[220px] object-contain">
+        </a>
+        <div class="h-5 w-px bg-white/20 hidden xs:block"></div>
+        <div class="min-w-0 hidden xs:flex items-center gap-2">
+          <h1 class="font-bold text-sm tracking-tight text-white truncate">Admin Console</h1>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--mint)] text-[var(--teal)] shrink-0">
+            Live
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <a
+          href="/"
+          target="_blank"
+          class="text-xs font-semibold text-white/85 hover:text-white px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 transition inline-flex items-center gap-1.5"
+        >
+          <i data-lucide="external-link" class="w-3.5 h-3.5 text-[#7fd6c8]"></i>
+          <span class="hidden sm:inline">Portal Homepage</span>
+          <span class="sm:hidden">Portal</span>
+        </a>
+        <button
+          onclick="handleAdminLogout()"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 text-xs font-semibold text-red-200 hover:text-white hover:bg-red-500/20 rounded-xl border border-red-400/30 transition"
+          title="Lock Admin Dashboard"
+        >
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Lock Session</span>
+          <span class="sm:hidden">Lock</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN DASHBOARD CONTAINER ================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Active Storage Destination Card (Google Sheets Pure Mode) -->
+    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-zinc-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
+            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold text-zinc-900">Active Storage: Google Sheets</h2>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>Google Apps Script Live</span>
+              </span>
+            </div>
+            <p class="text-xs text-zinc-500 mt-0.5">Forms & submissions are stored and synced directly in your Google Sheet with LockService (zero overwrites).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="px-3.5 py-1.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-semibold text-emerald-800 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Configured via .env</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Google Sheets Status Banner -->
+    <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 px-4 rounded-2xl border text-xs bg-white border-zinc-200 shadow-sm">
+      <div class="flex items-center gap-2.5">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+        </span>
+        <span id="dbStatusBadge" class="font-semibold text-zinc-700">Google Sheets Active (.env configured)</span>
+      </div>
+
+      <div class="text-xs text-zinc-500 font-mono flex items-center gap-1.5">
+        <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-600"></i>
+        <span>LockService Concurrency Protected</span>
+      </div>
+    </div>
+
+    <!-- Stats Summary Row -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Total Feedback Forms</p>
+          <h3 id="statTotalForms" class="text-2xl font-black mt-1 text-zinc-900">0</h3>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
+          <i data-lucide="message-square" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Active & Accepting</p>
+          <h3 id="statActiveForms" class="text-2xl font-black mt-1 text-emerald-600">0</h3>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+          <i data-lucide="check-circle" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Live Responses</p>
+          <h3 id="statTotalSubmissions" class="text-2xl font-black mt-1 text-purple-600">0</h3>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600">
+          <i data-lucide="users" class="w-6 h-6"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab navigation + Action Button -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-zinc-200 pb-3">
+      <div class="flex items-center gap-2">
+        <button
+          id="tabFormsBtn"
+          onclick="switchTab('forms')"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition"
+        >
+          Feedback Forms (<span id="formsCountBadge">0</span>)
+        </button>
+        <button
+          id="tabSubmissionsBtn"
+          onclick="switchTab('submissions')"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-white text-zinc-600 hover:text-zinc-900 border border-zinc-200 transition flex items-center gap-1.5"
+        >
+          <i data-lucide="users" class="w-3.5 h-3.5"></i>
+          <span>Live Responses (<span id="subsCountBadge">0</span>)</span>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        onclick="openCreateFormModal()"
+        class="flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition"
+      >
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span>Create Feedback Form (Paste JSON)</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: FORMS CRUD VIEW -->
+    <div id="formsTabContent" class="space-y-4">
+      <div id="formsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Injected via JavaScript -->
+      </div>
+      <div id="formsEmptyView" class="hidden text-center py-16 bg-white rounded-2xl border border-zinc-200 p-8">
+        <i data-lucide="message-square" class="w-10 h-10 text-zinc-400 mx-auto mb-3"></i>
+        <h3 class="text-base font-bold text-zinc-800">No feedback forms created yet</h3>
+        <p class="text-xs text-zinc-500 mt-1 max-w-sm mx-auto">
+          Click the button below to paste your question JSON and launch your first feedback form.
+        </p>
+        <button
+          type="button"
+          onclick="openCreateFormModal()"
+          class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl"
+        >
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Create Feedback Form</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 2: LIVE SUBMISSIONS VIEW (Row Level + Click to Expand) -->
+    <div id="submissionsTabContent" class="hidden space-y-4">
+      <!-- Top Submissions Filters -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-zinc-200 shadow-sm">
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Form filter dropdown -->
+          <div class="flex items-center gap-2">
+            <i data-lucide="filter" class="w-4 h-4 text-zinc-400"></i>
+            <select
+              id="submissionFormFilter"
+              onchange="filterSubmissions()"
+              class="text-xs bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-zinc-900 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="all">All Feedback Forms</option>
+            </select>
+          </div>
+
+          <!-- Search box -->
+          <div class="relative flex-1 min-w-[200px]">
+            <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"></i>
+            <input
+              type="text"
+              id="submissionSearchInput"
+              oninput="filterSubmissions()"
+              placeholder="Search respondent name, email, mobile..."
+              class="w-full text-xs pl-8 pr-3 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 self-end sm:self-auto">
+          <button
+            type="button"
+            onclick="loadSubmissions()"
+            title="Refresh submissions"
+            class="p-2 hover:bg-zinc-100 rounded-xl text-zinc-600 border border-zinc-200 transition"
+          >
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+          <button
+            type="button"
+            onclick="exportSubmissionsCSV()"
+            class="flex items-center gap-1.5 px-3 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold rounded-xl border border-zinc-200 transition"
+          >
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Instruction note -->
+      <p class="text-xs text-zinc-500 px-1">
+        Showing submissions in compact row level. <strong>Click any row</strong> to view all question answers.
+      </p>
+
+      <!-- Submissions Row List (Compact Row Level as requested) -->
+      <div id="submissionsList" class="space-y-3">
+        <!-- Injected via JavaScript -->
+      </div>
+      <div id="submissionsEmptyView" class="hidden text-center py-16 bg-white rounded-2xl border border-zinc-200 p-8">
+        <i data-lucide="users" class="w-10 h-10 text-zinc-400 mx-auto mb-3"></i>
+        <h4 class="text-sm font-bold text-zinc-800">No submissions found</h4>
+        <p class="text-xs text-zinc-500 mt-1 max-w-sm mx-auto">
+          Share your feedback form links or QR codes to start receiving real-time responses.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= FORM CREATE / EDIT MODAL ================= -->
+  <div id="formEditorModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="relative w-full max-w-3xl bg-white border border-zinc-200 rounded-3xl shadow-2xl p-5 sm:p-7 my-6 max-h-[90vh] flex flex-col">
+      <!-- Header -->
+      <div class="flex items-center justify-between pb-4 border-b border-zinc-200 shrink-0">
+        <div>
+          <h2 id="modalFormHeading" class="text-xl font-bold text-zinc-900">Create New Feedback Form</h2>
+          <p class="text-xs text-zinc-500 mt-0.5">Define title, URL slug, and paste your questions structure JSON</p>
+        </div>
+        <button type="button" onclick="closeFormEditorModal()" class="p-2 text-zinc-400 hover:text-zinc-600 rounded-lg hover:bg-zinc-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Form Content -->
+      <form id="editorForm" onsubmit="handleSaveForm(event)" class="flex-1 overflow-y-auto py-4 space-y-4 pr-1">
+        <div id="editorErrorBox" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-red-500"></i>
+          <span id="editorErrorText"></span>
+        </div>
+
+        <input type="hidden" id="editingFormId" value="">
+
+        <!-- Title -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-700 mb-1.5">
+            Form Title *
+          </label>
+          <input
+            type="text"
+            id="formTitleInput"
+            placeholder="e.g. Faculty & Course Feedback (IFM-SS101)"
+            required
+            class="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 placeholder-zinc-400 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+
+        <!-- URL Slug -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-semibold uppercase tracking-wider text-zinc-700">
+              Form URL Slug / Code *
+            </label>
+            <button
+              type="button"
+              onclick="generateRandomSlug()"
+              class="text-xs text-indigo-600 hover:underline flex items-center gap-1 font-semibold"
+            >
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Auto-generate Code</span>
+            </button>
+          </div>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400 text-xs font-mono">
+              <i data-lucide="link" class="w-3.5 h-3.5 mr-1 text-zinc-400"></i>
+              <span id="originPrefix">localhost:3000/</span>
+            </div>
+            <input
+              type="text"
+              id="formSlugInput"
+              placeholder="ifm-ss102"
+              required
+              class="w-full pl-36 pr-3.5 py-2.5 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 placeholder-zinc-400 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <p class="text-[11px] text-zinc-500 mt-1">
+            This creates your form address: <span id="slugPreview" class="font-mono text-indigo-600 font-semibold">localhost:3000/ifm-ss102</span>
+          </p>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-700 mb-1.5">
+            Description / Instructions (Optional)
+          </label>
+          <input
+            type="text"
+            id="formDescInput"
+            placeholder="Brief note shown to respondents at the top of the form..."
+            class="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 placeholder-zinc-400 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+
+        <!-- Questions JSON Input -->
+        <div class="pt-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-semibold uppercase tracking-wider text-zinc-700 flex items-center gap-1.5">
+                <i data-lucide="code-2" class="w-4 h-4 text-indigo-600"></i>
+                <span>Paste Questions JSON *</span>
+              </label>
+              <span id="jsonValidBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium">
+                Valid JSON
+              </span>
+            </div>
+
+            <!-- Helpers -->
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="openJsonGuideModal()"
+                class="text-xs text-indigo-600 hover:text-indigo-700 font-semibold flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 transition"
+              >
+                <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                <span>JSON Format Guide & Short Note</span>
+              </button>
+              <button
+                type="button"
+                onclick="insertSampleTemplate()"
+                class="text-xs text-zinc-700 hover:text-zinc-900 font-semibold px-2 py-1 rounded-lg hover:bg-zinc-100 border border-zinc-200 transition"
+              >
+                Insert Sample
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="formQuestionsJson"
+            rows="9"
+            oninput="validateQuestionsInput()"
+            placeholder='[ { "id": "q1", "type": "mcq", "question": "...", "options": [...] } ]'
+            class="w-full p-3 font-mono text-xs bg-zinc-950 text-zinc-100 border border-zinc-800 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed resize-y"
+            spellcheck="false"
+          ></textarea>
+
+          <p id="jsonErrorText" class="hidden text-xs text-red-500 mt-1.5 font-medium"></p>
+          <p class="text-[11px] text-zinc-500 mt-1">
+            Note: Personal info (Name, Age, Mobile, Email) is automatically collected first. Only two question types supported: <code class="font-mono font-semibold text-zinc-700">mcq</code> & <code class="font-mono font-semibold text-zinc-700">user_ans</code>.
+          </p>
+        </div>
+      </form>
+
+      <!-- Modal Footer -->
+      <div class="pt-4 border-t border-zinc-200 flex items-center justify-end gap-3 shrink-0">
+        <button
+          type="button"
+          onclick="closeFormEditorModal()"
+          class="px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 rounded-xl transition"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onclick="handleSaveForm(event)"
+          id="saveFormBtn"
+          class="px-5 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm transition flex items-center gap-2"
+        >
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span id="saveFormBtnText">Create Feedback Form</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= JSON FORMAT GUIDE MODAL (SHORT NOTE) ================= -->
+  <div id="jsonGuideModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="relative w-full max-w-2xl bg-white border border-zinc-200 rounded-3xl shadow-2xl p-6 my-8">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-200">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
+            <i data-lucide="file-json" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
+              Questions JSON Format Guide
+              <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-semibold">Only 2 Types</span>
+            </h3>
+            <p class="text-xs text-zinc-500">How to structure your feedback questions</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeJsonGuideModal()" class="p-2 text-zinc-400 hover:text-zinc-600 rounded-lg hover:bg-zinc-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Short note as requested by the user -->
+      <div class="mt-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm space-y-1.5">
+        <div class="flex items-start gap-2">
+          <i data-lucide="info" class="w-5 h-5 shrink-0 text-amber-600 mt-0.5"></i>
+          <div>
+            <p class="font-bold">Short Note on Question Structure:</p>
+            <p class="mt-1 text-xs text-amber-800 leading-relaxed">
+              Every respondent is <strong>automatically asked for personal info first</strong> (Name, Age, Mobile Number, Email). In this JSON box, you only paste an array of your custom feedback questions.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- The two allowed types -->
+      <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200">
+          <div class="flex items-center gap-2 font-bold text-zinc-900">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            Type 1: <code class="bg-zinc-200 px-1.5 py-0.5 rounded font-mono text-emerald-700">"mcq"</code>
+          </div>
+          <p class="mt-1.5 text-zinc-600 leading-relaxed">
+            Multiple Choice Question. Requires an <code class="font-mono text-indigo-600">options</code> array with at least 2 choices.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200">
+          <div class="flex items-center gap-2 font-bold text-zinc-900">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+            Type 2: <code class="bg-zinc-200 px-1.5 py-0.5 rounded font-mono text-blue-700">"user_ans"</code>
+          </div>
+          <p class="mt-1.5 text-zinc-600 leading-relaxed">
+            Open Text Answer. Shows a descriptive multiline text area for respondent thoughts.
+          </p>
+        </div>
+      </div>
+
+      <!-- Code Box -->
+      <div class="mt-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-zinc-700">Copyable Template:</span>
+          <button
+            type="button"
+            onclick="copySampleJson()"
+            id="copyJsonBtn"
+            class="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+          >
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span id="copyJsonBtnText">Copy Template</span>
+          </button>
+        </div>
+        <pre class="p-4 rounded-2xl bg-zinc-950 text-zinc-100 font-mono text-xs overflow-x-auto max-h-56 border border-zinc-800"><code id="sampleJsonSnippet"></code></pre>
+      </div>
+
+      <div class="mt-6 pt-3 border-t border-zinc-200 flex items-center justify-end gap-3">
+        <button
+          type="button"
+          onclick="closeJsonGuideModal()"
+          class="px-4 py-2 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 rounded-xl"
+        >
+          Close
+        </button>
+        <button
+          type="button"
+          onclick="insertSampleTemplate(); closeJsonGuideModal();"
+          class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm"
+        >
+          Insert This Template Into Form
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= QR CODE MODAL ================= -->
+  <div id="qrModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+    <div class="relative w-full max-w-md bg-white border border-zinc-200 rounded-3xl shadow-2xl p-6 text-center">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-200">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
+            <i data-lucide="qr-code" class="w-5 h-5"></i>
+          </div>
+          <div class="text-left">
+            <h3 class="text-sm font-bold text-zinc-900">Feedback QR Code</h3>
+            <span id="qrSlugLabel" class="text-xs text-zinc-500 font-mono">/slug</span>
+          </div>
+        </div>
+        <button type="button" onclick="closeQrModal()" class="p-1.5 text-zinc-400 hover:text-zinc-600 rounded-lg hover:bg-zinc-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="py-6 flex flex-col items-center">
+        <p id="qrFormTitle" class="text-sm font-bold text-zinc-900 max-w-[280px] truncate mb-1"></p>
+        <p class="text-xs text-zinc-500 mb-4">Print or present this QR code to respondents</p>
+
+        <!-- QR Code Container rendered via QRCodeJS -->
+        <div id="qrCodeContainer" class="p-4 bg-white rounded-2xl border-2 border-zinc-200 shadow-md inline-block"></div>
+
+        <!-- Form URL text box -->
+        <div class="mt-4 w-full bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs font-mono">
+          <span id="qrUrlText" class="truncate select-all text-zinc-700"></span>
+          <button
+            type="button"
+            onclick="copyQrLink()"
+            id="copyQrLinkBtn"
+            title="Copy URL"
+            class="p-1 hover:bg-zinc-200 rounded text-zinc-600 shrink-0"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-zinc-200 grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onclick="downloadQrImage()"
+          class="py-2.5 px-3 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5"
+        >
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Download PNG</span>
+        </button>
+        <a
+          id="qrOpenLink"
+          href="#"
+          target="_blank"
+          class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 shadow-sm"
+        >
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          <span>Open Form</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SUPABASE SQL SCHEMA MODAL ================= -->
+  <div id="sqlModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="relative w-full max-w-2xl bg-white border border-zinc-200 rounded-3xl shadow-2xl p-6 my-8">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-200">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
+            <i data-lucide="database" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-zinc-900">Supabase SQL Schema</h3>
+            <p class="text-xs text-zinc-500">Run this once in your Supabase SQL Editor</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeSqlSchemaModal()" class="p-1.5 text-zinc-400 hover:text-zinc-600 rounded-lg hover:bg-zinc-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="py-4 space-y-3 text-xs">
+        <p class="font-semibold text-zinc-800">
+          Step 1: Copy and execute this SQL query in your Supabase project dashboard (SQL Editor):
+        </p>
+        <div class="relative">
+          <pre class="p-3.5 rounded-xl bg-zinc-950 text-zinc-100 font-mono text-[11px] overflow-x-auto max-h-56 border border-zinc-800"><code id="sqlSchemaCode"></code></pre>
+          <button
+            type="button"
+            onclick="copySqlSchema()"
+            id="copySqlBtn"
+            class="absolute top-2.5 right-2.5 px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg text-[11px] flex items-center gap-1 border border-zinc-700"
+          >
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Copy SQL</span>
+          </button>
+        </div>
+
+        <p class="font-semibold text-zinc-800 pt-2">
+          Step 2: Add credentials to your <code class="bg-zinc-100 px-1 py-0.5 rounded font-mono">.env</code>:
+        </p>
+        <pre class="p-3 rounded-xl bg-zinc-100 text-zinc-800 font-mono text-[11px]">SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=your-supabase-anon-key</pre>
+      </div>
+
+      <div class="pt-3 border-t border-zinc-200 flex justify-end">
+        <button
+          type="button"
+          onclick="closeSqlSchemaModal()"
+          class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold"
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client JavaScript -->
+  <script src="/js/admin.js"></script>
+</body>
+</html>

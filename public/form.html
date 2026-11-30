@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty & Course Feedback — Investing for Mummies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,500&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --navy: #1b3a5f;
+      --navy-deep: #0f2744;
+      --teal: #2a9d8f;
+      --teal-hover: #23877c;
+      --mint: #eef7f5;
+      --mint-border: #cde5e0;
+      --gold: #c9a54a;
+      --bg: #f8fafc;
+      --ink: #1b3a5f;
+      --mut: #5b6b7e;
+      --line: #dbe6e3;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .font-serif { font-family: 'Lora', serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Hero Banner matching demo.html */
+    .hero-section {
+      background: linear-gradient(180deg, #0f2744 0%, #15345a 60%, #1b3a5f 100%);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-section::before {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(42, 157, 143, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-section::after {
+      content: "";
+      position: absolute;
+      left: -100px;
+      bottom: -60px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(27, 58, 95, 0.4) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* MCQ Option styles */
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      cursor: pointer;
+      background: #fff;
+      transition: all .15s ease;
+    }
+    .opt:hover {
+      border-color: #b3c9c4;
+      background: #fbfdfc;
+    }
+    .opt.selected {
+      border-color: var(--teal);
+      background: #eef7f5;
+      box-shadow: 0 2px 8px rgba(42, 157, 143, 0.08);
+    }
+    .dot {
+      flex: 0 0 20px;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #9db4b0;
+      border-radius: 50%;
+      background: #fff;
+      position: relative;
+      transition: all .15s ease;
+    }
+    .opt.selected .dot {
+      border-color: var(--teal);
+      background: var(--teal);
+      box-shadow: inset 0 0 0 4px #fff;
+    }
+  </style>
+</head>
+<body class="selection:bg-[#2a9d8f] selection:text-white">
+
+  <!-- ================= TOP NAVIGATION (identical to homepage) ================= -->
+  <header class="sticky top-0 z-50 bg-[#0f2744] text-white border-b border-white/10 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-8 h-[72px] sm:h-[84px] flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="/" aria-label="Investing for Mummies Home" class="inline-flex items-center shrink-0 focus:outline-none focus:ring-2 focus:ring-[#2a9d8f] rounded-xl transition opacity-95 hover:opacity-100">
+        <img src="/ifm-logo.png" alt="Investing for Mummies" class="h-11 sm:h-14 w-auto max-w-[200px] sm:max-w-[260px] object-contain">
+      </a>
+
+      <span class="text-sm sm:text-base font-semibold text-white/80 tracking-wide">Feedback Portal</span>
+    </div>
+  </header>
+
+  <!-- ================= FORM HERO SECTION ================= -->
+  <header class="hero-section">
+    <div class="max-w-3xl mx-auto px-4 text-center pt-8 sm:pt-10 pb-20 sm:pb-24 relative z-10">
+      <!-- Main Course Title -->
+      <h1 id="formTitle" class="font-serif font-bold text-2xl sm:text-3xl md:text-4xl text-white tracking-tight leading-snug mb-2 sm:mb-3 break-words">
+        Feedback Form
+      </h1>
+
+      <!-- Description -->
+      <p id="formDesc" class="text-xs sm:text-sm md:text-base text-[#d6e4ef] max-w-xl mx-auto leading-relaxed break-words">
+        Please take a moment to share your feedback and experience.
+      </p>
+    </div>
+  </header>
+
+  <!-- ================= MAIN WRAPPER CONTAINER ================= -->
+  <main class="max-w-2xl lg:max-w-3xl mx-auto px-4 -mt-12 sm:-mt-16 mb-12 relative z-10 flex-1 w-full">
+
+    <!-- State 1: Loading Spinner -->
+    <div id="loadingView" class="bg-white rounded-3xl border border-[#dbe6e3] shadow-[0_20px_45px_-15px_rgba(27,58,95,0.12)] p-12 text-center my-4">
+      <div class="w-10 h-10 border-4 border-[#dbe6e3] border-t-[#2a9d8f] rounded-full animate-spin mx-auto mb-3"></div>
+      <p class="text-sm font-bold text-[#5b6b7e]">Loading feedback form...</p>
+    </div>
+
+    <!-- State 2: Not Found / Closed -->
+    <div id="errorView" class="hidden bg-white rounded-3xl border border-[#dbe6e3] shadow-[0_20px_45px_-15px_rgba(27,58,95,0.12)] p-8 sm:p-10 text-center my-4">
+      <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 mx-auto mb-4">
+        <i data-lucide="alert-circle" class="w-7 h-7"></i>
+      </div>
+      <h2 id="errorTitle" class="text-2xl font-bold font-serif text-[#1b3a5f]">Form Not Available</h2>
+      <p id="errorDesc" class="text-xs sm:text-sm text-[#5b6b7e] max-w-md mx-auto mt-2 leading-relaxed">
+        The requested feedback form could not be located or is no longer accepting submissions.
+      </p>
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <a href="/" class="h-11 px-6 rounded-xl bg-[#2a9d8f] hover:bg-[#23877c] text-white text-xs font-bold transition flex items-center justify-center shadow-xs">
+          Return to Homepage
+        </a>
+      </div>
+    </div>
+
+    <!-- State 3: Active Form Container -->
+    <div id="formContainer" class="hidden space-y-4">
+
+      <!-- Stepper Progress Bar -->
+      <div id="stepperNav" class="bg-white rounded-2xl border border-[#dbe6e3] shadow-xs px-4 sm:px-5 py-3.5">
+        <div class="flex items-center justify-between text-xs font-bold mb-2">
+          <div class="flex items-center gap-2 min-w-0" id="step1Header">
+            <span id="step1Indicator" class="w-5 h-5 shrink-0 rounded-full bg-[#2a9d8f] text-white flex items-center justify-center text-[11px] font-bold">1</span>
+            <span id="step1Label" class="text-[#1b3a5f] font-bold">Feedback Questions</span>
+          </div>
+          <div class="flex items-center gap-2 min-w-0" id="step2Header">
+            <span id="step2Indicator" class="w-5 h-5 shrink-0 rounded-full bg-[#e2ebe9] text-[#73889b] flex items-center justify-center text-[11px] font-bold">2</span>
+            <span id="step2Label" class="text-[#73889b] font-medium">Personal Details</span>
+          </div>
+        </div>
+        <div class="h-1.5 w-full bg-[#e8f0ee] rounded-full overflow-hidden">
+          <div id="stepProgressBar" class="h-full bg-[#2a9d8f] transition-all duration-300 rounded-full w-1/2"></div>
+        </div>
+      </div>
+
+      <!-- ================= STEP 1: FEEDBACK QUESTIONS (FIRST) ================= -->
+      <div id="step1Container" class="space-y-4">
+        <!-- Dynamic questions injected here -->
+        <div id="questionsList" class="space-y-4"></div>
+
+        <!-- Continue CTA Button -->
+        <div class="pt-3">
+          <button
+            type="button"
+            onclick="proceedToStep2()"
+            class="w-full h-12 rounded-xl bg-[#2a9d8f] hover:bg-[#23877c] active:scale-[0.99] text-white font-bold text-sm sm:text-base transition-all shadow-md shadow-[#2a9d8f]/20 flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>Continue to Personal Details</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= STEP 2: PERSONAL DETAILS (LAST) ================= -->
+      <div id="step2Container" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl border border-[#dbe6e3] shadow-[0_20px_45px_-15px_rgba(27,58,95,0.12),0_2px_12px_rgba(27,58,95,0.04)] p-5 sm:p-8">
+          <div class="flex items-baseline gap-3 border-b border-[#e2ebe9] pb-4 mb-6">
+            <span class="font-serif text-2xl sm:text-3xl font-bold text-[#c9a54a] leading-none shrink-0">02.</span>
+            <div class="min-w-0">
+              <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#1b3a5f]">Personal Information</h2>
+              <p class="text-xs sm:text-[13px] text-[#5b6b7e] mt-0.5">Please provide your details to finalize and submit your feedback</p>
+            </div>
+          </div>
+
+          <form id="personalForm" onsubmit="handleFinalSubmit(event)" class="space-y-4 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-4 md:space-y-0">
+            <!-- Full Name -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-[#1b3a5f] mb-1.5">
+                Full Name *
+              </label>
+              <div class="relative">
+                <i data-lucide="user" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#73889b]"></i>
+                <input
+                  type="text"
+                  id="userName"
+                  placeholder="e.g. Rahul Sharma"
+                  required
+                  class="w-full h-12 pl-10 pr-4 bg-white border-[1.5px] border-[#dbe6e3] rounded-xl text-sm sm:text-base text-[#1b3a5f] placeholder-[#9fb0be] focus:outline-none focus:border-[#2a9d8f] focus:ring-3 focus:ring-[#e0f2ef] transition"
+                />
+              </div>
+              <p id="nameError" class="hidden text-xs text-[#b3261e] mt-1 font-semibold"></p>
+            </div>
+
+            <!-- Age -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-[#1b3a5f] mb-1.5">
+                Age (Years) *
+              </label>
+              <div class="relative">
+                <i data-lucide="calendar" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#73889b]"></i>
+                <input
+                  type="number"
+                  id="userAge"
+                  min="5"
+                  max="120"
+                  placeholder="e.g. 21"
+                  required
+                  class="w-full h-12 pl-10 pr-4 bg-white border-[1.5px] border-[#dbe6e3] rounded-xl text-sm sm:text-base text-[#1b3a5f] placeholder-[#9fb0be] focus:outline-none focus:border-[#2a9d8f] focus:ring-3 focus:ring-[#e0f2ef] transition"
+                />
+              </div>
+              <p id="ageError" class="hidden text-xs text-[#b3261e] mt-1 font-semibold"></p>
+            </div>
+
+            <!-- Mobile Number -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-[#1b3a5f] mb-1.5">
+                Mobile Number (10 digits) *
+              </label>
+              <div class="relative">
+                <i data-lucide="phone" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#73889b]"></i>
+                <input
+                  type="tel"
+                  id="userMobile"
+                  placeholder="e.g. 9876543210"
+                  required
+                  class="w-full h-12 pl-10 pr-4 bg-white border-[1.5px] border-[#dbe6e3] rounded-xl text-sm sm:text-base text-[#1b3a5f] placeholder-[#9fb0be] focus:outline-none focus:border-[#2a9d8f] focus:ring-3 focus:ring-[#e0f2ef] transition"
+                />
+              </div>
+              <p id="mobileError" class="hidden text-xs text-[#b3261e] mt-1 font-semibold"></p>
+            </div>
+
+            <!-- Email Address -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-[#1b3a5f] mb-1.5">
+                Email Address *
+              </label>
+              <div class="relative">
+                <i data-lucide="mail" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#73889b]"></i>
+                <input
+                  type="email"
+                  id="userEmail"
+                  placeholder="e.g. rahul@example.com"
+                  required
+                  class="w-full h-12 pl-10 pr-4 bg-white border-[1.5px] border-[#dbe6e3] rounded-xl text-sm sm:text-base text-[#1b3a5f] placeholder-[#9fb0be] focus:outline-none focus:border-[#2a9d8f] focus:ring-3 focus:ring-[#e0f2ef] transition"
+                />
+              </div>
+              <p id="emailError" class="hidden text-xs text-[#b3261e] mt-1 font-semibold"></p>
+            </div>
+
+            <!-- Consent Checkboxes -->
+            <div class="md:col-span-2 pt-2 space-y-2.5">
+              <label class="flex items-start gap-3 p-3 sm:p-3.5 rounded-xl border border-[#dbe6e3] hover:border-[#b3c9c4] hover:bg-[#fbfdfc] cursor-pointer transition select-none">
+                <input
+                  type="checkbox"
+                  id="consentTestimonial"
+                  class="mt-0.5 h-4 w-4 rounded text-[#2a9d8f] border-[#c0d2ce] focus:ring-[#2a9d8f] focus:ring-offset-0 cursor-pointer shrink-0"
+                />
+                <span class="text-xs sm:text-sm font-medium text-[#1b3a5f] leading-snug">
+                  OK to quote my feedback (with my name and company) as a testimonial
+                </span>
+              </label>
+
+              <label class="flex items-start gap-3 p-3 sm:p-3.5 rounded-xl border border-[#dbe6e3] hover:border-[#b3c9c4] hover:bg-[#fbfdfc] cursor-pointer transition select-none">
+                <input
+                  type="checkbox"
+                  id="consentUpdates"
+                  class="mt-0.5 h-4 w-4 rounded text-[#2a9d8f] border-[#c0d2ce] focus:ring-[#2a9d8f] focus:ring-offset-0 cursor-pointer shrink-0"
+                />
+                <span class="text-xs sm:text-sm font-medium text-[#1b3a5f] leading-snug">
+                  I’d like to receive updates about future sessions and investing tips
+                </span>
+              </label>
+            </div>
+
+            <!-- Actions Row: Back to Questions & Submit -->
+            <div class="pt-3 md:col-span-2 flex items-center gap-3">
+              <button
+                type="button"
+                onclick="backToStep1()"
+                class="h-12 px-4 sm:px-5 shrink-0 rounded-xl border border-[#dbe6e3] hover:bg-[#f0f4f3] text-[#5b6b7e] font-bold text-xs sm:text-sm transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Back to Questions</span>
+              </button>
+
+              <button
+                type="submit"
+                id="submitBtn"
+                class="h-12 px-4 sm:px-6 flex-1 min-w-0 rounded-xl bg-[#2a9d8f] hover:bg-[#23877c] active:scale-[0.99] text-white font-bold text-sm sm:text-base transition-all shadow-md shadow-[#2a9d8f]/20 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <i data-lucide="send" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                <span class="truncate">Submit Feedback</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ================= STEP 3: SUBMISSION SUCCESS SCREEN ================= -->
+      <div id="step3Success" class="hidden bg-white rounded-3xl border border-[#dbe6e3] shadow-[0_20px_45px_-15px_rgba(27,58,95,0.12)] p-6 sm:p-10 text-center my-4">
+        <div class="w-16 h-16 rounded-full bg-[#eef7f5] border-2 border-[#2a9d8f] flex items-center justify-center text-[#2a9d8f] mx-auto mb-4 shadow-xs">
+          <i data-lucide="check" class="w-8 h-8 stroke-[3]"></i>
+        </div>
+
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#1b3a5f] mb-2">
+          Thank You, <span id="successUserName"></span>!
+        </h2>
+        <p class="text-xs sm:text-sm text-[#5b6b7e] max-w-md mx-auto leading-relaxed">
+          Your feedback for <strong id="successFormTitle" class="text-[#1b3a5f]"></strong> has been recorded in real-time.
+        </p>
+
+        <div class="mt-5 p-4 rounded-2xl bg-[#f8fbfb] border border-[#dbe6e3] text-left text-xs max-w-md mx-auto space-y-2">
+          <div class="flex justify-between gap-3 text-[#5b6b7e]">
+            <span>Form Code:</span>
+            <span id="successSlug" class="font-mono font-bold text-[#1b3a5f] truncate"></span>
+          </div>
+          <div class="flex justify-between gap-3 text-[#5b6b7e]">
+            <span>Submitted by:</span>
+            <span id="successEmail" class="font-medium text-[#1b3a5f] truncate min-w-0"></span>
+          </div>
+          <div class="flex justify-between gap-3 text-[#5b6b7e]">
+            <span>Status:</span>
+            <span class="font-bold text-emerald-600 flex items-center gap-1 shrink-0">
+              <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Recorded Successfully
+            </span>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button
+            onclick="resetFormForNewResponse()"
+            class="h-11 px-5 rounded-xl border border-[#dbe6e3] hover:bg-[#f0f4f3] text-[#1b3a5f] text-xs font-semibold transition cursor-pointer"
+          >
+            Submit Another Response
+          </button>
+          <a
+            href="/"
+            class="h-11 px-6 rounded-xl bg-[#2a9d8f] hover:bg-[#23877c] text-white text-xs font-bold transition flex items-center justify-center shadow-xs"
+          >
+            Return to Portal
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center text-[10px] sm:text-[11px] tracking-widest uppercase text-[#73889b] mt-8 pb-4 px-2">
+      INVESTING FOR MUMMIES • REALTIME FEEDBACK SYSTEM
+    </div>
+
+  </main>
+
+  <script>
+    let currentForm = null;
+    let personalDetails = { name: '', age: '', mobile: '', email: '' };
+    let questionAnswers = {};
+
+    // Get slug from URL
+    const slug = window.location.pathname.replace(/^\/+/, '').split('/')[0] || '';
+
+    async function initForm() {
+      if (!slug) {
+        showError('No Form Code Specified', 'Please provide a valid feedback form code.');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/forms/${encodeURIComponent(slug)}`);
+        const data = await res.json();
+
+        document.getElementById('loadingView').classList.add('hidden');
+
+        if (!data.success || !data.form) {
+          showError('Feedback Form Not Found', `No feedback form exists with code "/${slug}".`);
+          return;
+        }
+
+        currentForm = data.form;
+
+        if (!currentForm.is_active) {
+          showError('Form Currently Closed', `"${currentForm.title}" is paused and no longer accepting new responses.`);
+          return;
+        }
+
+        // Render Form details in Hero
+        document.getElementById('formTitle').textContent = currentForm.title;
+        if (currentForm.description) {
+          document.getElementById('formDesc').textContent = currentForm.description;
+        }
+
+        // Add overall session experience rating question before every form default if not present
+        let questions = currentForm.questions || [];
+        const hasRating = questions.some(q => q.type === 'rating' || (q.question && (q.question.toLowerCase().includes('overall session experience') || q.question.toLowerCase().includes('overall workshop experience'))));
+        if (!hasRating) {
+          questions = [
+            {
+              id: 'q_overall_workshop_rating',
+              type: 'rating',
+              question: 'How would you rate the overall session experience?',
+              required: true
+            },
+            ...questions
+          ];
+          currentForm.questions = questions;
+        }
+
+        renderQuestions(questions);
+
+        document.getElementById('formContainer').classList.remove('hidden');
+        lucide.createIcons();
+      } catch (err) {
+        console.error('Error fetching form:', err);
+        document.getElementById('loadingView').classList.add('hidden');
+        showError('Network Error', 'Failed to reach the feedback server. Please try again.');
+      }
+    }
+
+    function showError(title, desc) {
+      document.getElementById('errorTitle').textContent = title;
+      document.getElementById('errorDesc').textContent = desc;
+      document.getElementById('errorView').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // Render questions into Step 1
+    function renderQuestions(questions) {
+      const container = document.getElementById('questionsList');
+      container.innerHTML = '';
+
+      questions.forEach((q, idx) => {
+        const qCard = document.createElement('div');
+        qCard.className = 'bg-white rounded-3xl border border-[#dbe6e3] shadow-xs p-5 sm:p-7';
+        qCard.id = `qCard_${q.id}`;
+
+        const isRating = q.type === 'rating' || q.type === 'stars';
+        const isMcq = q.type === 'mcq';
+        const requiredBadge = q.required
+          ? '<span class="text-[#2a9d8f] font-bold ml-1" title="Required">*</span>'
+          : '<span class="text-xs font-semibold text-[#8b9ba8] ml-2 select-none tracking-normal">(Optional)</span>';
+        const numPadded = (idx + 1) < 10 ? `0${idx + 1}.` : `${idx + 1}.`;
+
+        let inputHtml = '';
+        if (isRating) {
+          inputHtml = `
+            <div class="mt-5 mb-2 flex flex-col items-center justify-center text-center">
+              <div class="flex items-center justify-center gap-2 sm:gap-3" id="starGroup_${q.id}" onmouseleave="resetStarHover('${q.id}')">
+                ${[1, 2, 3, 4, 5].map((starVal) => `
+                  <button
+                    type="button"
+                    class="p-1 sm:p-1.5 rounded-xl hover:scale-115 active:scale-95 transition-transform duration-100 cursor-pointer star-btn-${q.id}"
+                    data-val="${starVal}"
+                    onmouseenter="hoverStar('${q.id}', ${starVal})"
+                    onclick="selectStarRating('${q.id}', ${starVal})"
+                    aria-label="${starVal} star"
+                  >
+                    <svg class="w-10 h-10 sm:w-12 sm:h-12 text-[#dbe6e3] transition-colors duration-150 star-svg-${q.id}" data-val="${starVal}" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                  </button>
+                `).join('')}
+              </div>
+              <span id="starRatingLabel_${q.id}" class="mt-2.5 text-xs sm:text-sm font-bold text-[#c9a54a] min-h-[22px] transition-all"></span>
+            </div>
+          `;
+        } else if (isMcq && Array.isArray(q.options)) {
+          inputHtml = `
+            <div class="flex flex-col gap-2.5 mt-4">
+              ${q.options.map((opt) => `
+                <label onclick="selectMcqOption('${q.id}', '${encodeURIComponent(opt)}')" class="opt mcq-option-${q.id}" data-opt="${encodeURIComponent(opt)}">
+                  <div class="dot shrink-0"></div>
+                  <span class="flex-1 min-w-0 break-words text-sm sm:text-base font-semibold text-[#1b3a5f] select-none leading-snug">${opt}</span>
+                </label>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          inputHtml = `
+            <div class="mt-4">
+              <textarea
+                rows="3"
+                id="ans_${q.id}"
+                oninput="handleTextAnswer('${q.id}', this.value)"
+                placeholder="Type your feedback here..."
+                class="w-full p-3.5 sm:p-4 bg-white border-[1.5px] border-[#dbe6e3] rounded-xl text-sm sm:text-base text-[#1b3a5f] placeholder-[#9fb0be] focus:outline-none focus:border-[#2a9d8f] focus:ring-3 focus:ring-[#e0f2ef] transition resize-y"
+              ></textarea>
+            </div>
+          `;
+        }
+
+        qCard.innerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-1">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <span class="font-serif text-lg sm:text-xl font-bold text-[#c9a54a] leading-none mt-0.5 shrink-0">
+                ${numPadded}
+              </span>
+              <div class="min-w-0">
+                <h3 class="font-serif text-base sm:text-lg font-bold text-[#1b3a5f] leading-snug break-words">
+                  ${q.question} ${requiredBadge}
+                </h3>
+              </div>
+            </div>
+          </div>
+          ${inputHtml}
+          <p id="err_${q.id}" class="hidden text-xs text-[#b3261e] mt-2 font-semibold"></p>
+        `;
+
+        container.appendChild(qCard);
+      });
+    }
+
+    function hoverStar(qId, val) {
+      const svgs = document.querySelectorAll(`.star-svg-${qId}`);
+      svgs.forEach((svg) => {
+        const starVal = Number(svg.getAttribute('data-val'));
+        if (starVal <= val) {
+          svg.classList.remove('text-[#dbe6e3]');
+          svg.classList.add('text-[#c9a54a]');
+        } else {
+          svg.classList.remove('text-[#c9a54a]');
+          svg.classList.add('text-[#dbe6e3]');
+        }
+      });
+    }
+
+    function resetStarHover(qId) {
+      const currentVal = Number(questionAnswers[qId]) || 0;
+      const svgs = document.querySelectorAll(`.star-svg-${qId}`);
+      svgs.forEach((svg) => {
+        const starVal = Number(svg.getAttribute('data-val'));
+        if (starVal <= currentVal) {
+          svg.classList.remove('text-[#dbe6e3]');
+          svg.classList.add('text-[#c9a54a]');
+        } else {
+          svg.classList.remove('text-[#c9a54a]');
+          svg.classList.add('text-[#dbe6e3]');
+        }
+      });
+    }
+
+    function selectStarRating(qId, val) {
+      questionAnswers[qId] = String(val);
+      resetStarHover(qId);
+      const label = document.getElementById(`starRatingLabel_${qId}`);
+      if (label) {
+        const textMap = { 1: '1 Star — Poor', 2: '2 Stars — Fair', 3: '3 Stars — Good', 4: '4 Stars — Very Good', 5: '5 Stars — Outstanding' };
+        label.textContent = textMap[val] || `${val} Stars`;
+      }
+      const errEl = document.getElementById(`err_${qId}`);
+      if (errEl) errEl.classList.add('hidden');
+    }
+
+    function selectMcqOption(questionId, encodedOption) {
+      const option = decodeURIComponent(encodedOption);
+      questionAnswers[questionId] = option;
+
+      // Update UI selection style
+      const labels = document.querySelectorAll(`.mcq-option-${questionId}`);
+      labels.forEach((label) => {
+        const isMatch = label.getAttribute('data-opt') === encodedOption;
+        if (isMatch) {
+          label.classList.add('selected');
+        } else {
+          label.classList.remove('selected');
+        }
+      });
+
+      const errEl = document.getElementById(`err_${questionId}`);
+      if (errEl) errEl.classList.add('hidden');
+    }
+
+    function handleTextAnswer(questionId, value) {
+      questionAnswers[questionId] = value;
+      const errEl = document.getElementById(`err_${questionId}`);
+      if (errEl) errEl.classList.add('hidden');
+    }
+
+    // Step 1: Proceed from Questions to Personal Details
+    function proceedToStep2() {
+      let hasError = false;
+      let firstErrorEl = null;
+
+      (currentForm.questions || []).forEach((q) => {
+        const errEl = document.getElementById(`err_${q.id}`);
+        if (q.required) {
+          const ans = questionAnswers[q.id];
+          if (!ans || !String(ans).trim()) {
+            if (errEl) {
+              errEl.textContent = 'This question is required.';
+              errEl.classList.remove('hidden');
+            }
+            hasError = true;
+            if (!firstErrorEl) firstErrorEl = document.getElementById(`qCard_${q.id}`);
+          } else {
+            if (errEl) errEl.classList.add('hidden');
+          }
+        }
+      });
+
+      if (hasError) {
+        if (firstErrorEl) firstErrorEl.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+
+      // Transition to Step 2
+      document.getElementById('step1Container').classList.add('hidden');
+      document.getElementById('step2Container').classList.remove('hidden');
+
+      // Update Stepper Progress
+      document.getElementById('stepProgressBar').style.width = '100%';
+      document.getElementById('step1Indicator').className = 'w-5 h-5 shrink-0 rounded-full bg-[#e2ebe9] text-[#73889b] flex items-center justify-center text-[11px] font-bold';
+      document.getElementById('step1Label').className = 'text-[#73889b] font-medium';
+      document.getElementById('step2Indicator').className = 'w-5 h-5 shrink-0 rounded-full bg-[#2a9d8f] text-white flex items-center justify-center text-[11px] font-bold';
+      document.getElementById('step2Label').className = 'text-[#1b3a5f] font-bold';
+
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Step 2: Back to Questions
+    function backToStep1() {
+      document.getElementById('step2Container').classList.add('hidden');
+      document.getElementById('step1Container').classList.remove('hidden');
+
+      // Update Stepper Progress
+      document.getElementById('stepProgressBar').style.width = '50%';
+      document.getElementById('step1Indicator').className = 'w-5 h-5 shrink-0 rounded-full bg-[#2a9d8f] text-white flex items-center justify-center text-[11px] font-bold';
+      document.getElementById('step1Label').className = 'text-[#1b3a5f] font-bold';
+      document.getElementById('step2Indicator').className = 'w-5 h-5 shrink-0 rounded-full bg-[#e2ebe9] text-[#73889b] flex items-center justify-center text-[11px] font-bold';
+      document.getElementById('step2Label').className = 'text-[#73889b] font-medium';
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Step 2: Final Submit (Personal Details + Answers)
+    async function handleFinalSubmit(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('userName').value.trim();
+      const age = document.getElementById('userAge').value.trim();
+      const mobile = document.getElementById('userMobile').value.trim();
+      const email = document.getElementById('userEmail').value.trim();
+
+      let hasError = false;
+
+      // Validate name
+      if (!name || name.length < 2) {
+        document.getElementById('nameError').textContent = 'Please enter a valid full name';
+        document.getElementById('nameError').classList.remove('hidden');
+        hasError = true;
+      } else {
+        document.getElementById('nameError').classList.add('hidden');
+      }
+
+      // Validate age
+      const ageNum = Number(age);
+      if (!age || isNaN(ageNum) || ageNum < 5 || ageNum > 120) {
+        document.getElementById('ageError').textContent = 'Age must be between 5 and 120';
+        document.getElementById('ageError').classList.remove('hidden');
+        hasError = true;
+      } else {
+        document.getElementById('ageError').classList.add('hidden');
+      }
+
+      // Validate mobile (10 digits)
+      const digits = mobile.replace(/\D/g, '');
+      if (!mobile || digits.length < 10) {
+        document.getElementById('mobileError').textContent = 'Please enter a valid 10-digit mobile number';
+        document.getElementById('mobileError').classList.remove('hidden');
+        hasError = true;
+      } else {
+        document.getElementById('mobileError').classList.add('hidden');
+      }
+
+      // Validate email
+      if (!email || !email.includes('@') || !email.includes('.')) {
+        document.getElementById('emailError').textContent = 'Please enter a valid email address';
+        document.getElementById('emailError').classList.remove('hidden');
+        hasError = true;
+      } else {
+        document.getElementById('emailError').classList.add('hidden');
+      }
+
+      if (hasError) return;
+
+      personalDetails = { name, age: ageNum, mobile, email };
+
+      const consentTestimonial = document.getElementById('consentTestimonial')?.checked || false;
+      const consentUpdates = document.getElementById('consentUpdates')?.checked || false;
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Submitting feedback...</span>';
+
+      try {
+        const payload = {
+          form_id: currentForm.id,
+          form_slug: currentForm.slug,
+          user_name: personalDetails.name,
+          user_age: personalDetails.age,
+          user_mobile: personalDetails.mobile,
+          user_email: personalDetails.email,
+          consent_testimonial: consentTestimonial,
+          consent_updates: consentUpdates,
+          answers: {
+            ...questionAnswers,
+            consent_testimonial: consentTestimonial ? 'Yes' : 'No',
+            consent_updates: consentUpdates ? 'Yes' : 'No'
+          }
+        };
+
+        const res = await fetch('/api/submissions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!data.success) {
+          alert(data.error || 'Failed to submit feedback');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i data-lucide="send" class="w-4 h-4 sm:w-5 sm:h-5"></i><span class="truncate">Submit Feedback</span>';
+          lucide.createIcons();
+          return;
+        }
+
+        // Fire Confetti!
+        try {
+          confetti({
+            particleCount: 120,
+            spread: 75,
+            origin: { y: 0.6 }
+          });
+        } catch {}
+
+        // Show Step 3 Success Screen
+        document.getElementById('step2Container').classList.add('hidden');
+        document.getElementById('stepperNav').classList.add('hidden');
+        document.getElementById('step3Success').classList.remove('hidden');
+
+        document.getElementById('successUserName').textContent = personalDetails.name;
+        document.getElementById('successFormTitle').textContent = currentForm.title;
+        document.getElementById('successSlug').textContent = `/${currentForm.slug}`;
+        document.getElementById('successEmail').textContent = personalDetails.email;
+
+        lucide.createIcons();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        console.error('Submission error:', err);
+        alert('A network error occurred while submitting. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i data-lucide="send" class="w-4 h-4 sm:w-5 sm:h-5"></i><span class="truncate">Submit Feedback</span>';
+        lucide.createIcons();
+      }
+    }
+
+    function resetFormForNewResponse() {
+      questionAnswers = {};
+      document.getElementById('personalForm').reset();
+      document.querySelectorAll('[class*="star-svg-"]').forEach(svg => {
+        svg.classList.remove('text-[#c9a54a]');
+        svg.classList.add('text-[#dbe6e3]');
+      });
+      document.querySelectorAll('[id*="starRatingLabel_"]').forEach(el => el.textContent = '');
+      document.getElementById('step3Success').classList.add('hidden');
+      document.getElementById('stepperNav').classList.remove('hidden');
+      backToStep1();
+    }
+
+    initForm();
+  </script>
+</body>
+</html>
