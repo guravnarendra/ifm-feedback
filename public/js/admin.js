@@ -23,13 +23,13 @@ const SAMPLE_QUESTIONS_TEMPLATE = [
   },
   {
     "id": "q2",
-    "type": "mcq",
-    "question": "How would you rate the instructor pace and engagement?",
+    "type": "msq",
+    "question": "Which topics or segments did you find most valuable? (Select all that apply)",
     "options": [
-      "Outstanding",
-      "Very Good",
-      "Moderate",
-      "Needs Better Pacing"
+      "Core Concepts & Framework",
+      "Real-life Case Studies",
+      "Q&A & Interactive Discussion",
+      "Actionable Next Steps"
     ],
     "required": true
   },
@@ -397,8 +397,9 @@ function renderForms() {
   formsData.forEach((form) => {
     const slugKey = (form.slug || '').toLowerCase().trim();
     const respCount = counts[slugKey] || 0;
-    const mcqCount = (form.questions || []).filter((q) => q.type === 'mcq').length;
-    const textCount = (form.questions || []).filter((q) => q.type === 'user_ans').length;
+    const mcqCount = (form.questions || []).filter((q) => String(q.type || '').trim().toLowerCase() === 'mcq').length;
+    const msqCount = (form.questions || []).filter((q) => String(q.type || '').trim().toLowerCase() === 'msq').length;
+    const textCount = (form.questions || []).filter((q) => String(q.type || '').trim().toLowerCase() === 'user_ans').length;
 
     const card = document.createElement('div');
     card.className = 'bg-white border border-zinc-200 rounded-3xl p-5 sm:p-6 shadow-sm hover:border-zinc-300 transition flex flex-col justify-between';
@@ -458,6 +459,11 @@ function renderForms() {
             <i data-lucide="radio" class="w-3.5 h-3.5 text-emerald-500"></i>
             ${mcqCount} MCQ
           </span>
+          ${msqCount > 0 ? `
+          <span class="flex items-center gap-1 bg-zinc-100 px-2.5 py-1 rounded-lg">
+            <i data-lucide="check-square" class="w-3.5 h-3.5 text-teal-600"></i>
+            ${msqCount} MSQ
+          </span>` : ''}
           <span class="flex items-center gap-1 bg-zinc-100 px-2.5 py-1 rounded-lg">
             <i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-500"></i>
             ${textCount} Open Text
@@ -665,12 +671,14 @@ function validateQuestionsInput() {
       if (!q.question || typeof q.question !== 'string' || !q.question.trim()) {
         throw new Error(`Question #${i + 1} must include a non-empty "question" text.`);
       }
-      if (q.type !== 'mcq' && q.type !== 'user_ans' && q.type !== 'rating' && q.type !== 'stars') {
-        throw new Error(`Question #${i + 1} type must be "mcq", "user_ans", or "rating". Found "${q.type}".`);
+      const qType = String(q.type || '').trim().toLowerCase();
+      if (qType !== 'mcq' && qType !== 'msq' && qType !== 'user_ans' && qType !== 'rating' && qType !== 'stars') {
+        throw new Error(`Question #${i + 1} type must be "mcq", "msq", "user_ans", or "rating". Found "${q.type}".`);
       }
-      if (q.type === 'mcq') {
+      q.type = qType;
+      if (qType === 'mcq' || qType === 'msq') {
         if (!Array.isArray(q.options) || q.options.length < 2) {
-          throw new Error(`Question #${i + 1} (mcq) must have an "options" array with at least 2 choices.`);
+          throw new Error(`Question #${i + 1} (${qType}) must have an "options" array with at least 2 choices.`);
         }
       }
     }
@@ -943,12 +951,17 @@ function renderSubmissions() {
       if (form && Array.isArray(form.questions)) {
         answersHtml = form.questions.map((q, idx) => {
           const val = sub.answers?.[q.id] || sub.answers?.[q.question] || 'No answer provided';
-          const isMcq = q.type === 'mcq';
-          const isRating = q.type === 'rating' || q.type === 'stars';
+          const qType = String(q.type || '').trim().toLowerCase();
+          const isMcq = qType === 'mcq';
+          const isMsq = qType === 'msq';
+          const isRating = qType === 'rating' || qType === 'stars';
+          const msqItems = isMsq && val !== 'No answer provided'
+            ? String(val).split(',').map((s) => s.trim()).filter(Boolean)
+            : [];
           return `
             <div class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/80 text-xs">
               <div class="flex items-center gap-1.5 font-semibold text-zinc-700 mb-1">
-                <i data-lucide="${isRating ? 'star' : isMcq ? 'radio' : 'file-text'}" class="w-3.5 h-3.5 ${isRating ? 'text-amber-500 fill-amber-500' : isMcq ? 'text-emerald-500' : 'text-blue-500'} shrink-0"></i>
+                <i data-lucide="${isRating ? 'star' : isMsq ? 'check-square' : isMcq ? 'radio' : 'file-text'}" class="w-3.5 h-3.5 ${isRating ? 'text-amber-500 fill-amber-500' : isMsq ? 'text-teal-600' : isMcq ? 'text-emerald-500' : 'text-blue-500'} shrink-0"></i>
                 <span class="text-zinc-500">Q${idx + 1}:</span>
                 <span class="text-zinc-900">${q.question}</span>
               </div>
@@ -956,6 +969,8 @@ function renderSubmissions() {
                 ${
                   isRating
                     ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold border border-amber-200 text-xs"><i data-lucide="star" class="w-3.5 h-3.5 fill-amber-500 text-amber-500"></i> ${val} Star${val == '1' ? '' : 's'}</span>`
+                    : isMsq && msqItems.length > 0
+                    ? `<div class="flex flex-wrap gap-1.5">${msqItems.map((item) => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 font-bold border border-teal-200 text-xs"><i data-lucide="check" class="w-3 h-3"></i> ${item}</span>`).join('')}</div>`
                     : isMcq
                     ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold border border-emerald-200 text-xs"><i data-lucide="check" class="w-3 h-3"></i> ${val}</span>`
                     : `<span class="font-semibold text-zinc-900 block leading-relaxed">${val}</span>`

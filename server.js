@@ -395,32 +395,39 @@ async function sendThankYouEmail(submission, formTitle) {
   <!-- keep going -->
   <tr><td class="pad" style="padding:26px 24px 0;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-    <tr><td style="background:#fbf7ec;border:1px solid #e6dcc4;border-top:3px solid #2a9d8f;border-radius:12px;padding:24px 18px 22px;">
+    <tr><td style="background:#fbf7ec;border:1px solid #e6dcc4;border-top:3px solid #2a9d8f;border-radius:12px;padding:26px 20px 26px;">
 
-      <div style="font-family:'Lora',Georgia,'Times New Roman',serif;font-size:20px;line-height:27px;font-weight:700;color:#1b3a5f;text-align:center;padding-bottom:6px;">Want to keep going?</div>
-      <div style="font-family:'Nunito',Arial,Helvetica,sans-serif;font-size:15px;line-height:22px;color:#1b3a5f;text-align:center;padding-bottom:18px;">Pick where you'd like to continue.</div>
+      <div style="font-family:'Lora',Georgia,'Times New Roman',serif;font-size:20px;line-height:27px;font-weight:700;color:#1b3a5f;text-align:center;padding-bottom:18px;">Want to keep going?</div>
 
-      <!-- icons in a row -->
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-        <td width="33%" align="center" valign="top" style="padding:0 4px;">
+      <!-- Website -->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr><td align="center" style="padding:0 8px 20px;">
           <a href="https://investingformummies.com" style="display:block;text-decoration:none;">
-            <img src="https://img.icons8.com/color/96/globe--v1.png" width="52" height="52" alt="Website" style="display:block;border:0;border-radius:26px;margin:0 auto;box-shadow:0 0 0 3px #ffffff,0 0 0 4px #c9a54a;">
-            <div style="font-family:'Nunito',Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;font-weight:700;color:#1b3a5f;padding-top:10px;">Website</div>
+            <img src="https://i.ibb.co/FLBPSrSq/web.png" width="52" height="52" alt="Website" style="display:block;border:0;border-radius:26px;margin:0 auto;box-shadow:0 0 0 3px #ffffff,0 0 0 4px #c9a54a;">
+            <div style="font-family:'Nunito',Arial,Helvetica,sans-serif;font-size:15px;line-height:22px;font-weight:400;color:#1b3a5f;padding-top:12px;">Check out the other courses we offer<br>and play fun investment games.</div>
           </a>
-        </td>
-        <td width="33%" align="center" valign="top" style="padding:0 4px;">
+        </td></tr>
+      </table>
+
+      <!-- Instagram Highlight Box -->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr><td align="center" style="background:#1b3a5f;border-radius:14px;border-bottom:3px solid #c9a54a;padding:22px 20px;">
           <a href="https://www.instagram.com/investingformummies/" style="display:block;text-decoration:none;">
-            <img src="https://img.icons8.com/color/96/instagram-new--v1.png" width="52" height="52" alt="Instagram" style="display:block;border:0;border-radius:26px;margin:0 auto;box-shadow:0 0 0 3px #ffffff,0 0 0 4px #c9a54a;">
-            <div style="font-family:'Nunito',Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;font-weight:700;color:#1b3a5f;padding-top:10px;">Instagram</div>
+            <img src="https://i.ibb.co/hFkPcvzg/insta.png" width="52" height="52" alt="Instagram" style="display:block;border:0;border-radius:12px;margin:0 auto;">
+            <div style="font-family:'Nunito',Arial,Helvetica,sans-serif;font-size:15px;line-height:22px;color:#ffffff;padding-top:14px;"><strong>Follow us on Instagram</strong>, where we break down money news and investing terms in simple language.</div>
           </a>
-        </td>
-        <td width="33%" align="center" valign="top" style="padding:0 4px;">
+        </td></tr>
+      </table>
+
+      <!-- LinkedIn -->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr><td align="center" style="padding:20px 8px 0;">
           <a href="https://www.linkedin.com/in/hiral-sheth-goel" style="display:block;text-decoration:none;">
-            <img src="https://img.icons8.com/color/96/linkedin.png" width="52" height="52" alt="LinkedIn" style="display:block;border:0;border-radius:26px;margin:0 auto;box-shadow:0 0 0 3px #ffffff,0 0 0 4px #c9a54a;">
-            <div style="font-family:'Nunito',Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;font-weight:700;color:#1b3a5f;padding-top:10px;">LinkedIn</div>
+            <div style="font-family:'Nunito',Arial,Helvetica,sans-serif;font-size:15px;line-height:22px;color:#1b3a5f;padding-bottom:12px;">Connect with us on LinkedIn</div>
+            <img src="https://i.ibb.co/GQdy4CGP/linkdln.png" width="52" height="52" alt="LinkedIn" style="display:block;border:0;border-radius:26px;margin:0 auto;box-shadow:0 0 0 3px #ffffff,0 0 0 4px #c9a54a;">
           </a>
-        </td>
-      </tr></table>
+        </td></tr>
+      </table>
 
     </td></tr>
     </table>
@@ -451,7 +458,7 @@ async function sendThankYouEmail(submission, formTitle) {
       from: `"Investing for Mummies" <${senderUser}>`,
       to: toEmail,
       subject: `You did it! Thank you for joining ${sessionName}`,
-      text: `Hi ${userName},\n\nWhat a session! Thank you for being part of ${sessionName} workshop, from The Wealth Conversation series by Hiral Goel. Your energy and questions made it special, and your feedback helps us make every session even better.\n\nWe hope you walk away feeling clearer and more confident about making your money work for you. This is just the start!\n\nWant to keep going?\n- Website: https://investingformummies.com\n- Instagram: https://www.instagram.com/investingformummies/\n- LinkedIn: https://www.linkedin.com/in/hiral-sheth-goel\n\nQuestions? WhatsApp us at 7900189698 (https://wa.me/917900189698)\n\nWarm regards,\nTeam Investing for Mummies`,
+      text: `Hi ${userName},\n\nWhat a session! Thank you for being part of ${sessionName} workshop, from The Wealth Conversation series by Hiral Goel. Your energy and questions made it special, and your feedback helps us make every session even better.\n\nWe hope you walk away feeling clearer and more confident about making your money work for you. This is just the start!\n\nWant to keep going?\n- Check out the other courses we offer and play fun investment games: https://investingformummies.com\n- Follow us on Instagram, where we break down money news and investing terms in simple language: https://www.instagram.com/investingformummies/\n- Connect with us on LinkedIn: https://www.linkedin.com/in/hiral-sheth-goel\n\nQuestions? WhatsApp us at 7900189698 (https://wa.me/917900189698)\n\nWarm regards,\nTeam Investing for Mummies`,
       html: htmlContent
     });
     // Protect serverless execution with max 4s timeout
@@ -553,12 +560,14 @@ app.post('/api/forms', requireAdminAuth, async (req, res) => {
     if (!q.question || typeof q.question !== 'string' || !q.question.trim()) {
       return res.status(400).json({ success: false, error: `Question #${i + 1} must have a valid question text.` });
     }
-    if (q.type !== 'mcq' && q.type !== 'user_ans' && q.type !== 'rating' && q.type !== 'stars') {
-      return res.status(400).json({ success: false, error: `Question #${i + 1} type must be "mcq", "user_ans", or "rating".` });
+    const qType = String(q.type || '').trim().toLowerCase();
+    if (qType !== 'mcq' && qType !== 'msq' && qType !== 'user_ans' && qType !== 'rating' && qType !== 'stars') {
+      return res.status(400).json({ success: false, error: `Question #${i + 1} type must be "mcq", "msq", "user_ans", or "rating".` });
     }
-    if (q.type === 'mcq') {
+    q.type = qType;
+    if (qType === 'mcq' || qType === 'msq') {
       if (!Array.isArray(q.options) || q.options.length < 2) {
-        return res.status(400).json({ success: false, error: `Question #${i + 1} (mcq) requires an "options" array with at least 2 choices.` });
+        return res.status(400).json({ success: false, error: `Question #${i + 1} (${qType}) requires an "options" array with at least 2 choices.` });
       }
     }
   }
@@ -641,9 +650,6 @@ app.post('/api/submissions', async (req, res) => {
   if (!user_name || !user_name.trim()) {
     return res.status(400).json({ success: false, error: 'Full name is required.' });
   }
-  if (!user_age || isNaN(Number(user_age))) {
-    return res.status(400).json({ success: false, error: 'Valid age is required.' });
-  }
   if (!user_mobile || !user_mobile.trim()) {
     return res.status(400).json({ success: false, error: 'Mobile number is required.' });
   }
@@ -672,7 +678,7 @@ app.post('/api/submissions', async (req, res) => {
     form_id: actualFormId,
     form_slug: form_slug || '',
     user_name: user_name.trim(),
-    user_age: Number(user_age),
+    user_age: user_age ? Number(user_age) : '',
     user_mobile: user_mobile.trim(),
     user_email: user_email.trim(),
     rating: starRating ? `${starRating} ⭐` : '',
