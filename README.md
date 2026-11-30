@@ -61,7 +61,17 @@ A fast, responsive, and secure workshop feedback collection system built with **
    PORT=3000
    ADMIN_AUTH_KEY=your_secret_passcode
    GOOGLE_SHEET_WEBHOOK_URL=https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec
+
+   # (Optional) Automated Thank You Email via Gmail SMTP
+   GMAIL_USER=your_email@gmail.com
+   GMAIL_APP_PASS=abcd efgh ijkl mnop
    ```
+
+   > **Note on Gmail App Passwords:**
+   > 1. Go to your [Google Account Security](https://myaccount.google.com/security).
+   > 2. Ensure **2-Step Verification** is turned ON.
+   > 3. Search or visit [App Passwords](https://myaccount.google.com/apppasswords).
+   > 4. Create a new App Password (e.g. named `Feedback Portal`) and paste the 16-character code into `GMAIL_APP_PASS`.
 
 3. **Start the server**:
    ```bash

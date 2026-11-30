@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const crypto = require('crypto');
+const nodemailer = require('nodemailer');
 require('dotenv').config();
 
 const app = express();
@@ -254,6 +255,116 @@ async function syncSubmissionToSheets(sub, sheetsUrl) {
   }
 }
 
+// ---------------- NODEMAILER THANK YOU EMAIL SERVICE ----------------
+
+// Helper to create Nodemailer transporter using GMAIL_USER and GMAIL_APP_PASS
+function getMailTransporter() {
+  const user = (process.env.GMAIL_USER || '').trim();
+  const pass = (process.env.GMAIL_APP_PASS || '').replace(/\s+/g, '').trim(); // Remove any spaces from app password
+  if (!user || !pass) return null;
+
+  return nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: user,
+      pass: pass
+    }
+  });
+}
+
+// Send automated thank you email asynchronously (non-blocking)
+async function sendThankYouEmail(submission, formTitle) {
+  const toEmail = (submission.user_email || '').trim();
+  if (!toEmail || !toEmail.includes('@')) return;
+
+  const transporter = getMailTransporter();
+  if (!transporter) {
+    console.log('[Email] GMAIL_USER or GMAIL_APP_PASS not set in .env. Skipping confirmation email.');
+    return;
+  }
+
+  const senderUser = (process.env.GMAIL_USER || '').trim();
+  const sessionName = formTitle || (submission.form_slug ? `Session /${submission.form_slug}` : 'Investing for Mummies Session');
+  const userName = submission.user_name || 'Participant';
+
+  const htmlContent = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Thank You for Your Feedback</title>
+    </head>
+    <body style="margin: 0; padding: 0; background-color: #f4f7f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1b3a5f;">
+      <table border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed; background-color: #f4f7f6; padding: 30px 15px;">
+        <tr>
+          <td align="center">
+            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 580px; background-color: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 25px rgba(15, 39, 68, 0.08); border: 1px solid #e2ebe9;">
+              <!-- Header Brand Banner -->
+              <tr>
+                <td style="background-color: #0f2744; padding: 32px 30px; text-align: center;">
+                  <h1 style="margin: 0; color: #f3c864; font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">IFM's</h1>
+                  <h2 style="margin: 4px 0 0 0; color: #ffffff; font-size: 19px; font-weight: 700; letter-spacing: 0.3px;">Investing for Mummies</h2>
+                  <p style="margin: 8px 0 0 0; color: #9eb5cc; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px;">Session Feedback Received</p>
+                </td>
+              </tr>
+              <!-- Body Content -->
+              <tr>
+                <td style="padding: 35px 30px 25px 30px;">
+                  <h3 style="margin: 0 0 16px 0; color: #1b3a5f; font-size: 20px; font-weight: 700;">
+                    Dear ${userName},
+                  </h3>
+                  <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.6; color: #435467;">
+                    Thank you so much for taking the time to share your feedback for <strong>${sessionName}</strong>!
+                  </p>
+                  <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6; color: #435467;">
+                    Your inputs and candid thoughts help us continuously refine our content, elevate the learning pace, and deliver impactful sessions for every participant.
+                  </p>
+                  <!-- Highlight Box -->
+                  <div style="background-color: #eef7f5; border: 1px solid #cde5e0; border-radius: 14px; padding: 18px 20px; margin-bottom: 24px;">
+                    <p style="margin: 0; font-size: 12px; color: #2a9d8f; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Submission Details</p>
+                    <p style="margin: 8px 0 0 0; font-size: 14px; color: #1b3a5f; font-weight: 600;">
+                      Session Code: <span style="font-family: monospace; color: #2a9d8f; font-weight: 700;">/${submission.form_slug}</span>
+                    </p>
+                    ${submission.rating ? `<p style="margin: 6px 0 0 0; font-size: 14px; color: #1b3a5f;">Overall Experience: <strong>${submission.rating}</strong></p>` : ''}
+                  </div>
+                  <p style="margin: 0 0 8px 0; font-size: 15px; line-height: 1.6; color: #435467;">
+                    Warm regards,
+                  </p>
+                  <p style="margin: 0; font-size: 16px; font-weight: 700; color: #1b3a5f;">
+                    Team Investing for Mummies
+                  </p>
+                </td>
+              </tr>
+              <!-- Footer Note -->
+              <tr>
+                <td style="background-color: #f9fbfb; border-top: 1px solid #eef2f1; padding: 20px 30px; text-align: center; font-size: 12px; color: #8b9ba8; line-height: 1.5;">
+                  This is an automated confirmation sent because you submitted feedback on our portal.<br>
+                  © ${new Date().getFullYear()} Investing for Mummies. All rights reserved.
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </body>
+    </html>
+  `;
+
+  try {
+    const info = await transporter.sendMail({
+      from: `"Investing for Mummies" <${senderUser}>`,
+      to: toEmail,
+      subject: `Thank you for your feedback! — ${sessionName}`,
+      text: `Dear ${userName},\n\nThank you for sharing your feedback for ${sessionName}!\n\nYour inputs help us continuously improve our sessions.\n\nWarm regards,\nTeam Investing for Mummies`,
+      html: htmlContent
+    });
+    console.log(`[Email] Thank you confirmation email sent to ${toEmail} [ID: ${info.messageId}]`);
+  } catch (mailErr) {
+    console.warn(`[Email] Failed to send thank you email to ${toEmail}:`, mailErr.message);
+  }
+}
+
 // ---------------- FORMS CRUD (GOOGLE SHEETS AS SOURCE OF TRUTH) ----------------
 
 // List all forms
@@ -482,6 +593,12 @@ app.post('/api/submissions', async (req, res) => {
   inMemorySubmissions.unshift(submission);
 
   broadcastEvent('new_submission', submission);
+
+  // Send automated confirmation email asynchronously (does not block HTTP response)
+  sendThankYouEmail(submission, matchedForm?.title).catch((mailErr) => {
+    console.warn('[Email] Background send error:', mailErr.message);
+  });
+
   res.json({ success: true, submission });
 });
 
@@ -579,8 +696,10 @@ app.get('/:slug', (req, res, next) => {
 
 // Start Server
 app.listen(PORT, () => {
+  const emailConfigured = Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASS);
   console.log(`\n🚀 Pure Google Sheets Feedback Server running at http://localhost:${PORT}`);
   console.log(`📌 Homepage: http://localhost:${PORT}`);
   console.log(`🔐 Admin:    http://localhost:${PORT}/admin (Passcode: ${ADMIN_AUTH_KEY})`);
-  console.log(`📊 Storage:  Google Sheets Only\n`);
+  console.log(`📊 Storage:  Google Sheets Only`);
+  console.log(`✉️  Mailer:   ${emailConfigured ? `Active (${process.env.GMAIL_USER})` : 'Disabled (Set GMAIL_USER & GMAIL_APP_PASS in .env)'}\n`);
 });
