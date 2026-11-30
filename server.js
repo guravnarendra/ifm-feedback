@@ -325,92 +325,133 @@ async function sendThankYouEmail(submission, formTitle) {
   }
 
   const senderUser = (process.env.GMAIL_USER || '').trim();
-  const sessionName = formTitle || (submission.form_slug ? `Session /${submission.form_slug}` : 'Investing for Mummies Session');
-  const userName = submission.user_name || 'Participant';
+  const sessionName = formTitle || (submission.form_slug ? `Session /${submission.form_slug}` : 'The Money Blueprint');
+  const userName = (submission.user_name || 'Participant').trim() || 'Participant';
+  const escapeHtml = (str) => String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+  const safeUserName = escapeHtml(userName);
+  const safeSessionName = escapeHtml(sessionName);
 
   const htmlContent = `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Thank You for Your Feedback</title>
-    </head>
-    <body style="margin: 0; padding: 0; background-color: #f4f7f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1b3a5f;">
-      <table border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed; background-color: #f4f7f6; padding: 30px 15px;">
-        <tr>
-          <td align="center">
-            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 580px; background-color: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 25px rgba(15, 39, 68, 0.08); border: 1px solid #e2ebe9;">
-              <!-- Header Brand Banner -->
-              <tr>
-                <td style="background-color: #0f2744; padding: 32px 30px; text-align: center;">
-                  <h1 style="margin: 0; color: #f3c864; font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">IFM's</h1>
-                  <h2 style="margin: 4px 0 0 0; color: #ffffff; font-size: 19px; font-weight: 700; letter-spacing: 0.3px;">Investing for Mummies</h2>
-                  <p style="margin: 8px 0 0 0; color: #9eb5cc; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px;">Session Feedback Received</p>
-                </td>
-              </tr>
-              <!-- Body Content -->
-              <tr>
-                <td style="padding: 35px 30px 25px 30px;">
-                  <h3 style="margin: 0 0 16px 0; color: #1b3a5f; font-size: 20px; font-weight: 700;">
-                    Dear ${userName},
-                  </h3>
-                  <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.6; color: #435467;">
-                    Thank you so much for taking the time to share your feedback for <strong>${sessionName}</strong>!
-                  </p>
-                  <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6; color: #435467;">
-                    Your inputs and candid thoughts help us continuously refine our content, elevate the learning pace, and deliver impactful sessions for every participant.
-                  </p>
-                  <!-- Explore & Connect Box -->
-                  <div style="background-color: #f7faf9; border: 1px solid #dce8e5; border-radius: 14px; padding: 22px 20px; margin-bottom: 26px; text-align: center;">
-                    <p style="margin: 0 0 14px 0; font-size: 15px; font-weight: 600; color: #1b3a5f; line-height: 1.5;">
-                      Visit our website to explore more workshops and courses:
-                    </p>
-                    <div style="margin-bottom: 12px;">
-                      <a href="https://www.investingformummies.com/" target="_blank" style="display: inline-block; background-color: #2a9d8f; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700; padding: 10px 22px; border-radius: 10px; box-shadow: 0 2px 6px rgba(42, 157, 143, 0.25);">
-                        Explore More Courses
-                      </a>
-                    </div>
-                    <p style="margin: 0 0 14px 0; font-size: 13px;">
-                      <a href="https://www.investingformummies.com/" target="_blank" style="color: #1b3a5f; text-decoration: none; font-weight: 600;">
-                        www.investingformummies.com
-                      </a>
-                    </p>
-                    <div style="border-top: 1px solid #e5eee9; margin-top: 14px; padding-top: 14px;">
-                      <a href="https://www.instagram.com/investingformummies/" target="_blank" style="color: #c9a54a; text-decoration: none; font-size: 13px; font-weight: 700;">
-                        Follow us on Instagram
-                      </a>
-                    </div>
-                  </div>
-                  <p style="margin: 0 0 8px 0; font-size: 15px; line-height: 1.6; color: #435467;">
-                    Warm regards,
-                  </p>
-                  <p style="margin: 0; font-size: 16px; font-weight: 700; color: #1b3a5f;">
-                    Team Investing for Mummies
-                  </p>
-                </td>
-              </tr>
-              <!-- Footer Note -->
-              <tr>
-                <td style="background-color: #f9fbfb; border-top: 1px solid #eef2f1; padding: 20px 30px; text-align: center; font-size: 12px; color: #8b9ba8; line-height: 1.5;">
-                  This is an automated confirmation sent because you submitted feedback on our portal.<br>
-                  © ${new Date().getFullYear()} Investing for Mummies. All rights reserved.
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-      </table>
-    </body>
-    </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>You did it! Thank you for joining ${safeSessionName}</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; padding:0; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+  table { border-collapse:collapse; }
+  img { border:0; line-height:100%; outline:none; text-decoration:none; }
+  a { text-decoration:none; }
+  @media only screen and (max-width:600px) {
+    .outer { padding:0 !important; }
+    .card { border-radius:0 !important; border-left:0 !important; border-right:0 !important; }
+    .pad { padding-left:22px !important; padding-right:22px !important; }
+    .hero { padding:34px 22px 30px !important; }
+    .brand { font-size:30px !important; line-height:36px !important; }
+    .h1 { font-size:26px !important; line-height:32px !important; }
+    .btn a { padding:16px 12px !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#f4efe4;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f4efe4;">Thank you for being part of ${safeSessionName} workshop. This is just the start.</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4efe4;">
+<tr><td align="center" class="outer" style="padding:22px 12px;">
+
+<table role="presentation" class="card" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e6dcc4;">
+
+  <!-- gold bar -->
+  <tr><td style="height:6px;background:#c9a54a;font-size:0;line-height:0;">&nbsp;</td></tr>
+
+  <!-- hero -->
+  <tr><td align="center" class="hero" style="background:#1b3a5f;padding:38px 24px 34px;">
+    <div style="font-family:'Nunito',Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;letter-spacing:2px;text-transform:uppercase;color:#c9a54a;font-weight:700;">The Wealth Conversation Series</div>
+    <div class="brand" style="font-family:'Lora',Georgia,'Times New Roman',serif;font-size:32px;line-height:38px;font-weight:700;color:#ffffff;padding-top:12px;">${safeSessionName}</div>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:18px auto 0;"><tr>
+      <td style="width:36px;height:2px;background:#c9a54a;font-size:0;line-height:0;">&nbsp;</td>
+      <td style="width:8px;height:8px;background:#2a9d8f;border-radius:4px;font-size:0;line-height:0;">&nbsp;</td>
+      <td style="width:36px;height:2px;background:#c9a54a;font-size:0;line-height:0;">&nbsp;</td>
+    </tr></table>
+  </td></tr>
+
+  <!-- message -->
+  <tr><td class="pad" style="padding:34px 30px 6px;font-family:'Nunito',Arial,Helvetica,sans-serif;color:#1b3a5f;">
+    <div class="h1" style="font-family:'Lora',Georgia,'Times New Roman',serif;font-size:26px;line-height:32px;font-weight:700;color:#1b3a5f;">You did it! &#127881;</div>
+    <p style="font-size:17px;line-height:27px;margin:18px 0 0;">Hi ${safeUserName},</p>
+    <p style="font-size:17px;line-height:27px;margin:14px 0 0;">What a session! Thank you for being part of ${safeSessionName} workshop, from The Wealth Conversation series by Hiral Goel. Your energy and questions made it special, and your feedback helps us make every session even better.</p>
+    <p style="font-size:17px;line-height:27px;margin:14px 0 0;">We hope you walk away feeling clearer and more confident about making your money work for you. <span style="color:#2a9d8f;font-weight:700;">This is just the start!</span></p>
+  </td></tr>
+
+  <!-- keep going -->
+  <tr><td class="pad" style="padding:26px 24px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr><td style="background:#fbf7ec;border:1px solid #e6dcc4;border-top:3px solid #2a9d8f;border-radius:12px;padding:24px 18px 22px;">
+
+      <div style="font-family:'Lora',Georgia,'Times New Roman',serif;font-size:20px;line-height:27px;font-weight:700;color:#1b3a5f;text-align:center;padding-bottom:6px;">Want to keep going?</div>
+      <div style="font-family:'Nunito',Arial,Helvetica,sans-serif;font-size:15px;line-height:22px;color:#1b3a5f;text-align:center;padding-bottom:18px;">Pick where you'd like to continue.</div>
+
+      <!-- icons in a row -->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td width="33%" align="center" valign="top" style="padding:0 4px;">
+          <a href="https://investingformummies.com" style="display:block;text-decoration:none;">
+            <img src="https://img.icons8.com/color/96/globe--v1.png" width="52" height="52" alt="Website" style="display:block;border:0;border-radius:26px;margin:0 auto;box-shadow:0 0 0 3px #ffffff,0 0 0 4px #c9a54a;">
+            <div style="font-family:'Nunito',Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;font-weight:700;color:#1b3a5f;padding-top:10px;">Website</div>
+          </a>
+        </td>
+        <td width="33%" align="center" valign="top" style="padding:0 4px;">
+          <a href="https://www.instagram.com/investingformummies/" style="display:block;text-decoration:none;">
+            <img src="https://img.icons8.com/color/96/instagram-new--v1.png" width="52" height="52" alt="Instagram" style="display:block;border:0;border-radius:26px;margin:0 auto;box-shadow:0 0 0 3px #ffffff,0 0 0 4px #c9a54a;">
+            <div style="font-family:'Nunito',Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;font-weight:700;color:#1b3a5f;padding-top:10px;">Instagram</div>
+          </a>
+        </td>
+        <td width="33%" align="center" valign="top" style="padding:0 4px;">
+          <a href="https://www.linkedin.com/in/hiral-sheth-goel" style="display:block;text-decoration:none;">
+            <img src="https://img.icons8.com/color/96/linkedin.png" width="52" height="52" alt="LinkedIn" style="display:block;border:0;border-radius:26px;margin:0 auto;box-shadow:0 0 0 3px #ffffff,0 0 0 4px #c9a54a;">
+            <div style="font-family:'Nunito',Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;font-weight:700;color:#1b3a5f;padding-top:10px;">LinkedIn</div>
+          </a>
+        </td>
+      </tr></table>
+
+    </td></tr>
+    </table>
+  </td></tr>
+
+  <!-- help + sign-off -->
+  <tr><td class="pad" style="padding:30px 30px 34px;font-family:'Nunito',Arial,Helvetica,sans-serif;color:#1b3a5f;">
+    <p style="font-size:16px;line-height:26px;margin:0 0 20px;">Questions? WhatsApp us at <a href="https://wa.me/917900189698" style="color:#2a9d8f;font-weight:700;text-decoration:underline;">7900189698</a></p>
+    <p style="font-size:16px;line-height:26px;margin:0;">Warm regards,</p>
+    <p style="font-family:'Lora',Georgia,'Times New Roman',serif;font-size:20px;line-height:27px;font-weight:700;margin:4px 0 0;color:#1b3a5f;">Team Investing for Mummies</p>
+  </td></tr>
+
+  <!-- footer -->
+  <tr><td align="center" class="pad" style="background:#1b3a5f;padding:22px 26px 24px;border-top:3px solid #c9a54a;">
+    <div style="font-family:'Nunito',Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#e6dcc4;">The Wealth Conversation is an initiative by Hiral Goel, Founder of Investing for Mummies</div>
+  </td></tr>
+
+</table>
+
+</td></tr>
+</table>
+</body>
+</html>
   `;
 
   try {
     const sendPromise = transporter.sendMail({
       from: `"Investing for Mummies" <${senderUser}>`,
       to: toEmail,
-      subject: `Thank you for your feedback! — ${sessionName}`,
-      text: `Dear ${userName},\n\nThank you for sharing your feedback for ${sessionName}!\n\nYour inputs help us continuously improve our sessions.\n\nVisit our website to explore more workshops and courses:\nExplore More Courses: https://www.investingformummies.com/\nwww.investingformummies.com\n\nFollow us on Instagram: https://www.instagram.com/investingformummies/\n\nWarm regards,\nTeam Investing for Mummies`,
+      subject: `You did it! Thank you for joining ${sessionName}`,
+      text: `Hi ${userName},\n\nWhat a session! Thank you for being part of ${sessionName} workshop, from The Wealth Conversation series by Hiral Goel. Your energy and questions made it special, and your feedback helps us make every session even better.\n\nWe hope you walk away feeling clearer and more confident about making your money work for you. This is just the start!\n\nWant to keep going?\n- Website: https://investingformummies.com\n- Instagram: https://www.instagram.com/investingformummies/\n- LinkedIn: https://www.linkedin.com/in/hiral-sheth-goel\n\nQuestions? WhatsApp us at 7900189698 (https://wa.me/917900189698)\n\nWarm regards,\nTeam Investing for Mummies`,
       html: htmlContent
     });
     // Protect serverless execution with max 4s timeout
