@@ -455,6 +455,7 @@ function getOrCreateStyledSheet(ss, sheetName, headers, headerBgColor) {
     isNew = true;
   }
 
+  var lastRow = sheet.getLastRow();
   if (lastRow === 0 || isNew) {
     sheet.appendRow(headers);
     // Header row visual styling
