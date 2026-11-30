@@ -232,6 +232,11 @@ async function initDashboard() {
 
   setupRealtimeEvents();
 
+  // Auto-sync live with Google Sheets every 6 seconds so sheet edits/deletions reflect immediately
+  setInterval(() => {
+    loadAllDataSilently();
+  }, 6000);
+
   // Slug input live preview
   document.getElementById('formSlugInput').addEventListener('input', (e) => {
     const clean = e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, '-');
@@ -245,11 +250,11 @@ async function initDashboard() {
 async function loadAllData() {
   try {
     const [formsRes, subsRes] = await Promise.all([
-      fetch('/api/forms').then(r => {
+      fetch('/api/forms?_t=' + Date.now()).then(r => {
         if (r.status === 401) { window.location.href = '/admin/login'; return { forms: [] }; }
         return r.json();
       }).catch(() => ({ forms: [] })),
-      fetch('/api/submissions', { headers: { 'x-admin-key': currentAdminKey } }).then(r => {
+      fetch('/api/submissions?_t=' + Date.now(), { headers: { 'x-admin-key': currentAdminKey } }).then(r => {
         if (r.status === 401) { window.location.href = '/admin/login'; return { submissions: [] }; }
         return r.json();
       }).catch(() => ({ submissions: [] }))
@@ -261,6 +266,39 @@ async function loadAllData() {
     updateStats();
   } catch (err) {
     console.error('Error loading all data:', err);
+  }
+}
+
+async function loadAllDataSilently() {
+  try {
+    const [formsRes, subsRes] = await Promise.all([
+      fetch('/api/forms?_t=' + Date.now()).then(r => r.json()).catch(() => null),
+      fetch('/api/submissions?_t=' + Date.now(), { headers: { 'x-admin-key': currentAdminKey } }).then(r => r.json()).catch(() => null)
+    ]);
+    if (formsRes && formsRes.success && Array.isArray(formsRes.forms)) {
+      formsData = formsRes.forms;
+      renderForms();
+    }
+    if (subsRes && subsRes.success && Array.isArray(subsRes.submissions)) {
+      submissionsData = subsRes.submissions;
+      renderSubmissions();
+    }
+    updateStats();
+  } catch {}
+}
+
+async function refreshFromGoogleSheets(btnEl) {
+  const icon = btnEl ? btnEl.querySelector('i, svg') : null;
+  if (icon) icon.classList.add('animate-spin');
+  try {
+    await loadAllData();
+    showToast('Synced live with Google Sheets');
+  } catch (err) {
+    showToast('Sync failed: ' + err.message);
+  } finally {
+    if (icon) {
+      setTimeout(() => icon.classList.remove('animate-spin'), 600);
+    }
   }
 }
 
@@ -323,7 +361,7 @@ function playNotificationTone() {
 
 async function loadForms() {
   try {
-    const res = await fetch('/api/forms');
+    const res = await fetch('/api/forms?_t=' + Date.now());
     const data = await res.json();
     if (data.success) {
       formsData = data.forms || [];
@@ -835,7 +873,7 @@ function copySqlSchema() {
 
 async function loadSubmissions() {
   try {
-    const res = await fetch('/api/submissions', { headers: { 'x-admin-key': currentAdminKey } });
+    const res = await fetch('/api/submissions?_t=' + Date.now(), { headers: { 'x-admin-key': currentAdminKey } });
     const data = await res.json();
     if (data.success) {
       submissionsData = data.submissions || [];
@@ -1360,6 +1398,68 @@ function doPost(e) {
         success: true,
         ok: true,
         message: "Feedback response recorded and styled in Google Sheets successfully!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 4. Delete Feedback Form (action: "deleteForm")
+    if (action === "deleteForm") {
+      var targetId = (payload.id || payload.slug || "").toString().toLowerCase().trim();
+      var formsSheet = ss.getSheetByName("Forms");
+      if (formsSheet) {
+        var fData = formsSheet.getDataRange().getValues();
+        for (var fi = fData.length - 1; fi >= 1; fi--) {
+          var fId = String(fData[fi][0] || "").toLowerCase().trim();
+          var fSlug = String(fData[fi][1] || "").toLowerCase().trim();
+          if (fId === targetId || fSlug === targetId) {
+            formsSheet.deleteRow(fi + 1);
+          }
+        }
+      }
+      var questionsSheet = ss.getSheetByName("Questions");
+      if (questionsSheet) {
+        var qData = questionsSheet.getDataRange().getValues();
+        for (var qi = qData.length - 1; qi >= 1; qi--) {
+          var qId = String(qData[qi][0] || "").toLowerCase().trim();
+          var qSlug = String(qData[qi][1] || "").toLowerCase().trim();
+          if (qId === targetId || qSlug === targetId) {
+            questionsSheet.deleteRow(qi + 1);
+          }
+        }
+      }
+      SpreadsheetApp.flush();
+      return ContentService.createTextOutput(JSON.stringify({
+        success: true,
+        ok: true,
+        message: "Form deleted from Google Sheets."
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 5. Delete Submission (action: "deleteSubmission")
+    if (action === "deleteSubmission") {
+      var targetSubId = (payload.id || "").toString().trim();
+      var subsSheet = ss.getSheetByName("Submissions") || ss.getActiveSheet();
+      if (subsSheet) {
+        var sData = subsSheet.getDataRange().getValues();
+        for (var si = sData.length - 1; si >= 1; si--) {
+          if (String(sData[si][0] || "").trim() === targetSubId) {
+            subsSheet.deleteRow(si + 1);
+          }
+        }
+      }
+      var answersSheet = ss.getSheetByName("Answers");
+      if (answersSheet) {
+        var aData = answersSheet.getDataRange().getValues();
+        for (var ai = aData.length - 1; ai >= 1; ai--) {
+          if (String(aData[ai][0] || "").trim() === targetSubId) {
+            answersSheet.deleteRow(ai + 1);
+          }
+        }
+      }
+      SpreadsheetApp.flush();
+      return ContentService.createTextOutput(JSON.stringify({
+        success: true,
+        ok: true,
+        message: "Submission deleted from Google Sheets."
       })).setMimeType(ContentService.MimeType.JSON);
     }
 

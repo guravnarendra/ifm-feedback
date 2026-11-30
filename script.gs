@@ -241,6 +241,68 @@ function doPost(e) {
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
+    // 4. Delete Feedback Form (action: "deleteForm")
+    if (action === "deleteForm") {
+      var targetId = (payload.id || payload.slug || "").toString().toLowerCase().trim();
+      var formsSheet = ss.getSheetByName("Forms");
+      if (formsSheet) {
+        var fData = formsSheet.getDataRange().getValues();
+        for (var fi = fData.length - 1; fi >= 1; fi--) {
+          var fId = String(fData[fi][0] || "").toLowerCase().trim();
+          var fSlug = String(fData[fi][1] || "").toLowerCase().trim();
+          if (fId === targetId || fSlug === targetId) {
+            formsSheet.deleteRow(fi + 1);
+          }
+        }
+      }
+      var questionsSheet = ss.getSheetByName("Questions");
+      if (questionsSheet) {
+        var qData = questionsSheet.getDataRange().getValues();
+        for (var qi = qData.length - 1; qi >= 1; qi--) {
+          var qId = String(qData[qi][0] || "").toLowerCase().trim();
+          var qSlug = String(qData[qi][1] || "").toLowerCase().trim();
+          if (qId === targetId || qSlug === targetId) {
+            questionsSheet.deleteRow(qi + 1);
+          }
+        }
+      }
+      SpreadsheetApp.flush();
+      return ContentService.createTextOutput(JSON.stringify({
+        success: true,
+        ok: true,
+        message: "Form deleted from Google Sheets."
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 5. Delete Submission (action: "deleteSubmission")
+    if (action === "deleteSubmission") {
+      var targetSubId = (payload.id || "").toString().trim();
+      var subsSheet = ss.getSheetByName("Submissions") || ss.getActiveSheet();
+      if (subsSheet) {
+        var sData = subsSheet.getDataRange().getValues();
+        for (var si = sData.length - 1; si >= 1; si--) {
+          if (String(sData[si][0] || "").trim() === targetSubId) {
+            subsSheet.deleteRow(si + 1);
+          }
+        }
+      }
+      var answersSheet = ss.getSheetByName("Answers");
+      if (answersSheet) {
+        var aData = answersSheet.getDataRange().getValues();
+        for (var ai = aData.length - 1; ai >= 1; ai--) {
+          if (String(aData[ai][0] || "").trim() === targetSubId) {
+            answersSheet.deleteRow(ai + 1);
+          }
+        }
+      }
+      SpreadsheetApp.flush();
+      return ContentService.createTextOutput(JSON.stringify({
+        success: true,
+        ok: true,
+        message: "Submission deleted from Google Sheets."
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
     return ContentService.createTextOutput(JSON.stringify({
       success: true,
       ok: true,

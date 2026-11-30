@@ -254,25 +254,21 @@ async function syncSubmissionToSheets(sub, sheetsUrl) {
   }
 }
 
-// ---------------- FORMS CRUD (GOOGLE SHEETS ONLY) ----------------
+// ---------------- FORMS CRUD (GOOGLE SHEETS AS SOURCE OF TRUTH) ----------------
 
 // List all forms
 app.get('/api/forms', async (req, res) => {
   const sheetsUrl = getGoogleSheetsUrl();
 
-  // Try fetching from Google Sheets if configured
+  // Fetch live from Google Sheets if configured
   if (sheetsUrl && sheetsUrl.startsWith('http')) {
     try {
-      const fetchUrl = sheetsUrl + (sheetsUrl.includes('?') ? '&' : '?') + 'action=getForms';
+      const fetchUrl = sheetsUrl + (sheetsUrl.includes('?') ? '&' : '?') + 'action=getForms&_t=' + Date.now();
       const r = await fetch(fetchUrl, { redirect: 'follow' });
       const data = await r.json();
-      if (data.success && Array.isArray(data.forms) && data.forms.length > 0) {
-        // Merge with memory
-        data.forms.forEach((f) => {
-          if (!inMemoryForms.some((imf) => imf.slug === f.slug)) {
-            inMemoryForms.push(f);
-          }
-        });
+      if (data && (data.success === true || data.ok === true) && Array.isArray(data.forms)) {
+        // Direct synchronization: Google Sheets is the single source of truth!
+        inMemoryForms = data.forms;
       }
     } catch (e) {
       console.warn('Google Sheets fetchForms notice:', e.message);
@@ -393,11 +389,25 @@ app.put('/api/forms/:id', requireAdminAuth, async (req, res) => {
   res.status(404).json({ success: false, error: 'Form not found' });
 });
 
-// Delete feedback form (Admin protected)
+// Delete feedback form (Admin protected) -> Deletes in memory and syncs delete to Google Sheets
 app.delete('/api/forms/:id', requireAdminAuth, async (req, res) => {
   const { id } = req.params;
   inMemoryForms = inMemoryForms.filter((f) => f.id !== id && f.slug !== id);
   inMemorySubmissions = inMemorySubmissions.filter((s) => s.form_slug !== id && s.form_id !== id);
+
+  const sheetsUrl = getGoogleSheetsUrl();
+  if (sheetsUrl && sheetsUrl.startsWith('http')) {
+    try {
+      await fetch(sheetsUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'deleteForm', id }),
+        redirect: 'follow'
+      });
+    } catch (e) {
+      console.warn('Google Sheets deleteForm notice:', e.message);
+    }
+  }
 
   broadcastEvent('form_deleted', { id });
   res.json({ success: true });
@@ -480,18 +490,15 @@ app.get('/api/submissions', requireAdminAuth, async (req, res) => {
   const { slug } = req.query;
   const sheetsUrl = getGoogleSheetsUrl();
 
-  // Try fetching latest submissions from Google Sheets
+  // Fetch live latest submissions from Google Sheets
   if (sheetsUrl && sheetsUrl.startsWith('http')) {
     try {
-      const fetchUrl = sheetsUrl + (sheetsUrl.includes('?') ? '&' : '?') + 'action=getSubmissions';
+      const fetchUrl = sheetsUrl + (sheetsUrl.includes('?') ? '&' : '?') + 'action=getSubmissions&_t=' + Date.now();
       const r = await fetch(fetchUrl, { redirect: 'follow' });
       const data = await r.json();
-      if (data.success && Array.isArray(data.submissions) && data.submissions.length > 0) {
-        data.submissions.forEach((s) => {
-          if (!inMemorySubmissions.some((ims) => ims.id === s.id)) {
-            inMemorySubmissions.push(s);
-          }
-        });
+      if (data && (data.success === true || data.ok === true) && Array.isArray(data.submissions)) {
+        // Direct synchronization: Google Sheets is the single source of truth!
+        inMemorySubmissions = data.submissions;
       }
     } catch (e) {
       console.warn('Google Sheets fetchSubmissions notice:', e.message);
@@ -506,10 +513,25 @@ app.get('/api/submissions', requireAdminAuth, async (req, res) => {
   res.json({ success: true, submissions: subs });
 });
 
-// Delete Submission (Admin protected)
+// Delete Submission (Admin protected) -> Deletes in memory and syncs delete to Google Sheets
 app.delete('/api/submissions/:id', requireAdminAuth, async (req, res) => {
   const { id } = req.params;
   inMemorySubmissions = inMemorySubmissions.filter((s) => s.id !== id);
+
+  const sheetsUrl = getGoogleSheetsUrl();
+  if (sheetsUrl && sheetsUrl.startsWith('http')) {
+    try {
+      await fetch(sheetsUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'deleteSubmission', id }),
+        redirect: 'follow'
+      });
+    } catch (e) {
+      console.warn('Google Sheets deleteSubmission notice:', e.message);
+    }
+  }
+
   broadcastEvent('submission_deleted', { id });
   res.json({ success: true });
 });

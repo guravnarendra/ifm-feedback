@@ -245,9 +245,9 @@
         <div class="flex items-center gap-2 self-end sm:self-auto">
           <button
             type="button"
-            onclick="loadSubmissions()"
-            title="Refresh submissions"
-            class="p-2 hover:bg-zinc-100 rounded-xl text-zinc-600 border border-zinc-200 transition"
+            onclick="refreshFromGoogleSheets(this)"
+            title="Sync live with Google Sheets"
+            class="p-2 hover:bg-zinc-100 active:scale-95 rounded-xl text-zinc-600 border border-zinc-200 transition"
           >
             <i data-lucide="refresh-cw" class="w-4 h-4"></i>
           </button>
