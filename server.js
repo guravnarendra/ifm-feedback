@@ -149,11 +149,14 @@ app.get('/api/admin/verify', (req, res) => {
 
 // Storage Config (Strictly Google Sheets via .env)
 app.get('/api/config', (req, res) => {
+  const url = getGoogleSheetsUrl();
+  const preview = url ? url.substring(0, 40) + '...' + url.substring(url.length - 12) : '';
   res.json({
     success: true,
     config: {
       storage_mode: 'google_sheets',
-      google_sheets_configured: Boolean(getGoogleSheetsUrl())
+      google_sheets_configured: Boolean(url),
+      webhook_url_preview: preview
     },
     isSupabaseConfigured: false
   });
@@ -232,7 +235,11 @@ async function syncFormToSheets(form, sheetsUrl) {
     try { result = JSON.parse(text); } catch {}
     const success = res.ok && (result.success === true || result.ok === true);
     console.log(`[Google Sheets] Form synced: ${form.slug} [${res.status}]:`, text.substring(0, 100));
-    return { success, text };
+    return {
+      success,
+      error: success ? undefined : (result.error || `Google Sheets did not confirm save: ${text.substring(0, 100)}`),
+      text
+    };
   } catch (err) {
     console.warn('[Google Sheets] Form sync warning:', err.message);
     return { success: false, error: err.message };
@@ -512,11 +519,16 @@ app.post('/api/forms', requireAdminAuth, async (req, res) => {
     created_at: new Date().toISOString()
   };
 
-  inMemoryForms.unshift(newForm);
-
   // Sync to Google Sheets
-  await syncFormToSheets(newForm, getGoogleSheetsUrl());
+  const syncRes = await syncFormToSheets(newForm, getGoogleSheetsUrl());
+  if (!syncRes?.success) {
+    return res.status(502).json({
+      success: false,
+      error: `Failed to save form to Google Sheets: ${syncRes?.error || 'Unknown response'}`
+    });
+  }
 
+  inMemoryForms.unshift(newForm);
   broadcastEvent('form_created', newForm);
   res.json({ success: true, form: newForm });
 });
