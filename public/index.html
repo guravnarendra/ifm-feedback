@@ -133,6 +133,7 @@
                 name="form_code"
                 type="text"
                 autocomplete="off"
+                autocapitalize="none"
                 spellcheck="false"
                 required
                 placeholder="e.g. ifm-ss101"
@@ -170,6 +171,20 @@
   <!-- ================= INTERACTIVE LOGIC ================= -->
   <script>
     lucide.createIcons();
+
+    const formCodeInput = document.getElementById('form-code-input');
+    if (formCodeInput) {
+      formCodeInput.addEventListener('input', (e) => {
+        let val = formCodeInput.value.toLowerCase().replace(/^\/+/, '').replace(/\s+/g, '');
+        const isDeleting = e.inputType && e.inputType.startsWith('delete');
+        if (!isDeleting && val.startsWith('ifm') && val.charAt(3) !== '-') {
+          val = 'ifm-' + val.slice(3);
+        }
+        if (formCodeInput.value !== val) {
+          formCodeInput.value = val;
+        }
+      });
+    }
 
     function handleRedirect() {
       const input = document.getElementById('form-code-input');
