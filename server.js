@@ -181,7 +181,7 @@ app.post('/api/config/test-sheets', requireAdminAuth, async (req, res) => {
   try {
     const response = await fetch(targetUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'ping', time: new Date().toISOString() }),
       redirect: 'follow'
     });
@@ -193,11 +193,17 @@ app.post('/api/config/test-sheets', requireAdminAuth, async (req, res) => {
     if (!acknowledged) {
       return res.status(502).json({
         success: false,
-        error: result.error || `Google Apps Script did not confirm the ping (HTTP ${response.status}). Deploy the current Apps Script code and try again.`
+        error: result.error || `Google Apps Script did not confirm the ping (HTTP ${response.status}). Deploy the current Apps Script code and try again.`,
+        testedUrl: targetUrl,
+        responseText: text.substring(0, 200)
       });
     }
 
-    return res.json({ success: true, message: 'Successfully reached Google Apps Script webhook!' });
+    return res.json({
+      success: true,
+      message: 'Successfully reached Google Apps Script webhook!',
+      testedUrl: targetUrl
+    });
   } catch (err) {
     return res.status(500).json({ success: false, error: 'Failed to connect to Google Sheets URL: ' + err.message });
   }
@@ -235,9 +241,20 @@ async function syncFormToSheets(form, sheetsUrl) {
     try { result = JSON.parse(text); } catch {}
     const success = res.ok && (result.success === true || result.ok === true);
     console.log(`[Google Sheets] Form synced: ${form.slug} [${res.status}]:`, text.substring(0, 100));
+    let cleanErr = '';
+    if (!success) {
+      if (text.includes('<title>') || text.includes('<!DOCTYPE')) {
+        const titleMatch = text.match(/<title>([^<]+)<\/title>/i);
+        const titleText = titleMatch ? titleMatch[1].trim() : 'Google Error';
+        const stripped = text.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        cleanErr = `[${titleText}] ${stripped.substring(0, 160)}`;
+      } else {
+        cleanErr = result.error || text.substring(0, 120);
+      }
+    }
     return {
       success,
-      error: success ? undefined : (result.error || `Google Sheets did not confirm save: ${text.substring(0, 100)}`),
+      error: success ? undefined : `Google Sheets error: ${cleanErr}`,
       text
     };
   } catch (err) {
