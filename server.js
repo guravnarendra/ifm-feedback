@@ -320,13 +320,26 @@ async function sendThankYouEmail(submission, formTitle) {
                   <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6; color: #435467;">
                     Your inputs and candid thoughts help us continuously refine our content, elevate the learning pace, and deliver impactful sessions for every participant.
                   </p>
-                  <!-- Highlight Box -->
-                  <div style="background-color: #eef7f5; border: 1px solid #cde5e0; border-radius: 14px; padding: 18px 20px; margin-bottom: 24px;">
-                    <p style="margin: 0; font-size: 12px; color: #2a9d8f; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Submission Details</p>
-                    <p style="margin: 8px 0 0 0; font-size: 14px; color: #1b3a5f; font-weight: 600;">
-                      Session Code: <span style="font-family: monospace; color: #2a9d8f; font-weight: 700;">/${submission.form_slug}</span>
+                  <!-- Explore & Connect Box -->
+                  <div style="background-color: #f7faf9; border: 1px solid #dce8e5; border-radius: 14px; padding: 22px 20px; margin-bottom: 26px; text-align: center;">
+                    <p style="margin: 0 0 14px 0; font-size: 15px; font-weight: 600; color: #1b3a5f; line-height: 1.5;">
+                      Visit our website to explore more workshops and courses:
                     </p>
-                    ${submission.rating ? `<p style="margin: 6px 0 0 0; font-size: 14px; color: #1b3a5f;">Overall Experience: <strong>${submission.rating}</strong></p>` : ''}
+                    <div style="margin-bottom: 12px;">
+                      <a href="https://www.investingformummies.com/" target="_blank" style="display: inline-block; background-color: #2a9d8f; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700; padding: 10px 22px; border-radius: 10px; box-shadow: 0 2px 6px rgba(42, 157, 143, 0.25);">
+                        Explore More Courses
+                      </a>
+                    </div>
+                    <p style="margin: 0 0 14px 0; font-size: 13px;">
+                      <a href="https://www.investingformummies.com/" target="_blank" style="color: #1b3a5f; text-decoration: none; font-weight: 600;">
+                        www.investingformummies.com
+                      </a>
+                    </p>
+                    <div style="border-top: 1px solid #e5eee9; margin-top: 14px; padding-top: 14px;">
+                      <a href="https://www.instagram.com/investingformummies/" target="_blank" style="color: #c9a54a; text-decoration: none; font-size: 13px; font-weight: 700;">
+                        Follow us on Instagram
+                      </a>
+                    </div>
                   </div>
                   <p style="margin: 0 0 8px 0; font-size: 15px; line-height: 1.6; color: #435467;">
                     Warm regards,
@@ -356,7 +369,7 @@ async function sendThankYouEmail(submission, formTitle) {
       from: `"Investing for Mummies" <${senderUser}>`,
       to: toEmail,
       subject: `Thank you for your feedback! — ${sessionName}`,
-      text: `Dear ${userName},\n\nThank you for sharing your feedback for ${sessionName}!\n\nYour inputs help us continuously improve our sessions.\n\nWarm regards,\nTeam Investing for Mummies`,
+      text: `Dear ${userName},\n\nThank you for sharing your feedback for ${sessionName}!\n\nYour inputs help us continuously improve our sessions.\n\nVisit our website to explore more workshops and courses:\nExplore More Courses: https://www.investingformummies.com/\nwww.investingformummies.com\n\nFollow us on Instagram: https://www.instagram.com/investingformummies/\n\nWarm regards,\nTeam Investing for Mummies`,
       html: htmlContent
     });
     console.log(`[Email] Thank you confirmation email sent to ${toEmail} [ID: ${info.messageId}]`);
