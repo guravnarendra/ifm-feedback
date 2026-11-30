@@ -455,39 +455,32 @@ function getOrCreateStyledSheet(ss, sheetName, headers, headerBgColor) {
     isNew = true;
   }
 
-  var lastRow = sheet.getLastRow();
   if (lastRow === 0 || isNew) {
     sheet.appendRow(headers);
+    // Header row visual styling
+    var headerRange = sheet.getRange(1, 1, 1, headers.length);
+    headerRange
+      .setBackground(headerBgColor || "#1B3A5F")
+      .setFontColor("#FFFFFF")
+      .setFontWeight("bold")
+      .setFontSize(11)
+      .setFontFamily("Arial")
+      .setHorizontalAlignment("center")
+      .setVerticalAlignment("middle")
+      .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+
+    sheet.setRowHeight(1, 38);
+    sheet.setFrozenRows(1);
+
+    for (var col = 1; col <= headers.length; col++) {
+      sheet.setColumnWidth(col, 150);
+    }
   } else {
     // If headers exist, force-update the header row to modern professional labels
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
     var lastCol = sheet.getLastColumn();
     if (lastCol > headers.length) {
       sheet.getRange(1, headers.length + 1, 1, lastCol - headers.length).clearContent();
-    }
-  }
-
-  // Header row visual styling
-  var headerRange = sheet.getRange(1, 1, 1, headers.length);
-  headerRange
-    .setBackground(headerBgColor || "#1B3A5F")
-    .setFontColor("#FFFFFF")
-    .setFontWeight("bold")
-    .setFontSize(11)
-    .setFontFamily("Arial")
-    .setHorizontalAlignment("center")
-    .setVerticalAlignment("middle")
-    .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
-
-  sheet.setRowHeight(1, 38);
-  sheet.setFrozenRows(1);
-
-  // Set appropriate column widths
-  for (var col = 1; col <= headers.length; col++) {
-    sheet.autoResizeColumn(col);
-    var width = sheet.getColumnWidth(col);
-    if (width < 130) {
-      sheet.setColumnWidth(col, 140);
     }
   }
 
