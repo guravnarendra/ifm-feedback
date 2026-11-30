@@ -333,17 +333,17 @@
               <span>Auto-generate Code</span>
             </button>
           </div>
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400 text-xs font-mono">
-              <i data-lucide="link" class="w-3.5 h-3.5 mr-1 text-zinc-400"></i>
-              <span id="originPrefix">localhost:3000/</span>
+          <div class="flex items-center rounded-xl border border-zinc-300 bg-zinc-50 overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-indigo-500 transition-all">
+            <div class="flex items-center gap-1.5 px-3 py-2.5 bg-zinc-100/90 border-r border-zinc-300 text-zinc-500 text-xs font-mono select-none shrink-0 max-w-[60%] sm:max-w-none">
+              <i data-lucide="link" class="w-3.5 h-3.5 shrink-0 text-zinc-400"></i>
+              <span id="originPrefix" class="truncate">localhost:3000/</span>
             </div>
             <input
               type="text"
               id="formSlugInput"
               placeholder="ifm-ss102"
               required
-              class="w-full pl-36 pr-3.5 py-2.5 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 placeholder-zinc-400 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              class="flex-1 min-w-0 px-3 py-2.5 bg-transparent border-0 text-zinc-900 placeholder-zinc-400 text-sm font-mono focus:outline-none focus:ring-0 disabled:bg-zinc-100/60 disabled:text-zinc-500 disabled:cursor-not-allowed"
             />
           </div>
           <p class="text-[11px] text-zinc-500 mt-1">
