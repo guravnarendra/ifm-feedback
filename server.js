@@ -272,15 +272,15 @@ function getMailTransporter() {
   });
 }
 
-// Send automated thank you email asynchronously (non-blocking)
+// Send automated thank you email asynchronously
 async function sendThankYouEmail(submission, formTitle) {
   const toEmail = (submission.user_email || '').trim();
-  if (!toEmail || !toEmail.includes('@')) return;
+  if (!toEmail || !toEmail.includes('@')) return { success: false, error: 'Invalid email' };
 
   const transporter = getMailTransporter();
   if (!transporter) {
     console.log('[Email] GMAIL_USER or GMAIL_APP_PASS not set in .env. Skipping confirmation email.');
-    return;
+    return { success: false, error: 'Gmail not configured' };
   }
 
   const senderUser = (process.env.GMAIL_USER || '').trim();
@@ -373,8 +373,10 @@ async function sendThankYouEmail(submission, formTitle) {
       html: htmlContent
     });
     console.log(`[Email] Thank you confirmation email sent to ${toEmail} [ID: ${info.messageId}]`);
+    return { success: true, messageId: info.messageId };
   } catch (mailErr) {
     console.warn(`[Email] Failed to send thank you email to ${toEmail}:`, mailErr.message);
+    return { success: false, error: mailErr.message };
   }
 }
 
@@ -589,7 +591,20 @@ app.post('/api/submissions', async (req, res) => {
     created_at: new Date().toISOString()
   };
 
-  // Do not report success until Google Sheets confirms that it stored the row.
+  // 1. Send automated confirmation email (records status for Google Sheets)
+  let emailSent = 'No';
+  try {
+    const mailResult = await sendThankYouEmail(submission, matchedForm?.title);
+    if (mailResult && mailResult.success) {
+      emailSent = 'Yes';
+    }
+  } catch (mailErr) {
+    console.warn('[Email] Send error:', mailErr.message);
+  }
+
+  submission.email_sent = emailSent;
+
+  // 2. Do not report success until Google Sheets confirms that it stored the row.
   const sheetsUrl = getGoogleSheetsUrl();
   if (!sheetsUrl) {
     return res.status(503).json({ success: false, error: 'Google Sheets is not configured. Your response was not saved; please try again later.' });
@@ -604,13 +619,7 @@ app.post('/api/submissions', async (req, res) => {
   }
 
   inMemorySubmissions.unshift(submission);
-
   broadcastEvent('new_submission', submission);
-
-  // Send automated confirmation email asynchronously (does not block HTTP response)
-  sendThankYouEmail(submission, matchedForm?.title).catch((mailErr) => {
-    console.warn('[Email] Background send error:', mailErr.message);
-  });
 
   res.json({ success: true, submission });
 });

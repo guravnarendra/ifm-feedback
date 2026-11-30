@@ -36,6 +36,7 @@ var SUBMISSIONS_HEADERS = [
   "Email Address",
   "Testimonial Consent",
   "Marketing Updates",
+  "Email Sent",
   "Submission Date",
   "Status"
 ];
@@ -44,7 +45,7 @@ var ANSWERS_HEADERS = [
   "Submission ID",
   "Form Code",
   "Student Name",
-  "⭐ Q1 (Rating)",
+  "Q1 Response",
   "Q2 Response",
   "Q3 Response",
   "Q4 Response",
@@ -182,9 +183,10 @@ function doPost(e) {
         }
       }
 
-      // Consents
+      // Consents & Email Confirmation Status
       var consentTestimonial = (sub.consent_testimonial === true || sub.consent_testimonial === "true" || answers["consent_testimonial"] === "Yes") ? "Yes" : "No";
       var consentUpdates = (sub.consent_updates === true || sub.consent_updates === "true" || answers["consent_updates"] === "Yes") ? "Yes" : "No";
+      var emailSentStatus = (sub.email_sent === "Yes" || sub.email_sent === true || String(sub.email_sent).toLowerCase() === "yes") ? "Yes" : "No";
 
       // Append Row to Submissions Sheet
       var submissionRow = [
@@ -197,6 +199,7 @@ function doPost(e) {
         sub.user_email || "",
         consentTestimonial,
         consentUpdates,
+        emailSentStatus,
         nowStr,
         "Recorded"
       ];
@@ -204,26 +207,33 @@ function doPost(e) {
       subsSheet.appendRow(submissionRow);
       formatDataRow(subsSheet, subsSheet.getLastRow(), submissionRow.length);
 
-      // Append Row to Answers Sheet
+      // Append Row to Answers Sheet (Pure Survey Questions Q1 to Q10 - Rating is NOT included here)
       var answerRow = [
         submissionId,
         formSlug,
         sub.user_name || ""
       ];
 
-      // Q1 to Q10 columns
+      // Filter out rating question so only survey questions (MCQ / Written) map to Q1-Q10
+      var actualQuestions = questionList.filter(function(q) {
+        if (!q) return false;
+        var qType = String(q.type || "").toLowerCase();
+        var qId = String(q.id || "").toLowerCase();
+        return qType !== "rating" && qType !== "stars" && qId !== "q_overall_workshop_rating" && qId !== "q_overall_session_rating";
+      });
+
+      // Q1 to Q10 columns (Pure survey questions only)
       for (var qIndex = 1; qIndex <= 10; qIndex++) {
-        var question = questionList[qIndex - 1];
+        var question = actualQuestions[qIndex - 1];
         var value = "";
         if (question) {
           value = answers[String(question.id)];
+          if (value === undefined || value === null || value === "") {
+            value = answers[String(question.question)];
+          }
         }
         if (value === undefined || value === null || value === "") {
           value = answers["q" + qIndex];
-        }
-        // If this was the rating question, format with star
-        if (qIndex === 1 && !value && rawRating) {
-          value = formattedRating;
         }
         answerRow.push(value === undefined || value === null ? "" : String(value));
       }
@@ -347,6 +357,7 @@ function doGet(e) {
       email: findColIndex(headerRow, ["emailaddress", "email"]),
       testimonial: findColIndex(headerRow, ["testimonialconsent", "testimonial"]),
       updates: findColIndex(headerRow, ["marketingupdates", "updates"]),
+      emailSent: findColIndex(headerRow, ["emailsent", "emailsended", "confirmationemailsent", "emailstatus"]),
       date: findColIndex(headerRow, ["submissiondate", "submitteddate", "date", "createdat"])
     };
 
@@ -370,6 +381,7 @@ function doGet(e) {
         user_email: colMap.email >= 0 ? r[colMap.email] : r[6] || "",
         consent_testimonial: colMap.testimonial >= 0 ? (r[colMap.testimonial] === "Yes") : false,
         consent_updates: colMap.updates >= 0 ? (r[colMap.updates] === "Yes") : false,
+        email_sent: colMap.emailSent >= 0 ? r[colMap.emailSent] : "",
         created_at: colMap.date >= 0 ? r[colMap.date] : "",
         answers: answersBySubmission[String(subId)] || {}
       });

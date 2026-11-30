@@ -981,6 +981,11 @@ function renderSubmissions() {
     const testimonialBadge = sub.consent_testimonial
       ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">Testimonial: Yes</span>`
       : '';
+    const emailBadge = sub.email_sent === 'Yes'
+      ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200">Email: Sent</span>`
+      : sub.email_sent === 'No'
+      ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 font-semibold border border-zinc-200">Email: No</span>`
+      : '';
 
     // COMPACT ROW LEVEL (Matches the user's uploaded image exactly)
     rowWrapper.innerHTML = `
@@ -1003,6 +1008,7 @@ function renderSubmissions() {
               <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-mono font-semibold">/${sub.form_slug}</span>
               ${ratingBadge}
               ${testimonialBadge}
+              ${emailBadge}
             </div>
 
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500 mt-1">
