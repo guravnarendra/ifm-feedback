@@ -50,9 +50,16 @@ function isAuthenticatedAdmin(req) {
   return false;
 }
 
-// Google Sheets Webhook URL strictly from .env
+// Google Sheets Webhook URL strictly from .env (supports multiple common aliases)
 function getGoogleSheetsUrl() {
-  return (process.env.GOOGLE_SHEET_WEBHOOK_URL || '').trim();
+  return (
+    process.env.GOOGLE_SHEET_WEBHOOK_URL ||
+    process.env.GOOGLE_SHEETS_URL ||
+    process.env.GOOGLE_SHEET_URL ||
+    process.env.GOOGLE_APPS_SCRIPT_URL ||
+    process.env.GOOGLE_SCRIPT_URL ||
+    ''
+  ).trim();
 }
 
 // In-Memory Storage for fast instant rendering (synced live with Google Sheets)
@@ -227,11 +234,13 @@ async function syncFormToSheets(form, sheetsUrl) {
 // Helper: Sync submission to Google Sheets
 async function syncSubmissionToSheets(sub, sheetsUrl) {
   const targetUrl = sheetsUrl || getGoogleSheetsUrl();
-  if (!targetUrl || !targetUrl.startsWith('http')) return;
+  if (!targetUrl || !targetUrl.startsWith('http')) {
+    return { success: false, error: 'Valid Google Apps Script Webhook URL is not configured.' };
+  }
   try {
     const res = await fetch(targetUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         action: 'submitFeedback',
         data: sub,
@@ -243,10 +252,10 @@ async function syncSubmissionToSheets(sub, sheetsUrl) {
     let result = {};
     try { result = JSON.parse(text); } catch {}
     const success = res.ok && (result.success === true || result.ok === true);
-    console.log(`[Google Sheets] Submission sync ${success ? 'succeeded' : 'failed'} [${res.status}]`);
+    console.log(`[Google Sheets] Submission sync ${success ? 'succeeded' : 'failed'} [${res.status}]:`, text.substring(0, 100));
     return {
       success,
-      error: success ? undefined : (result.error || `Google Apps Script did not confirm the save (HTTP ${res.status}).`),
+      error: success ? undefined : (result.error || `Google Apps Script did not confirm the save (HTTP ${res.status}): ${text.substring(0, 100)}`),
       responseText: text
     };
   } catch (err) {
@@ -365,13 +374,18 @@ async function sendThankYouEmail(submission, formTitle) {
   `;
 
   try {
-    const info = await transporter.sendMail({
+    const sendPromise = transporter.sendMail({
       from: `"Investing for Mummies" <${senderUser}>`,
       to: toEmail,
       subject: `Thank you for your feedback! — ${sessionName}`,
       text: `Dear ${userName},\n\nThank you for sharing your feedback for ${sessionName}!\n\nYour inputs help us continuously improve our sessions.\n\nVisit our website to explore more workshops and courses:\nExplore More Courses: https://www.investingformummies.com/\nwww.investingformummies.com\n\nFollow us on Instagram: https://www.instagram.com/investingformummies/\n\nWarm regards,\nTeam Investing for Mummies`,
       html: htmlContent
     });
+    // Protect serverless execution with max 4s timeout
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Email dispatch timed out (4s limit)')), 4000)
+    );
+    const info = await Promise.race([sendPromise, timeoutPromise]);
     console.log(`[Email] Thank you confirmation email sent to ${toEmail} [ID: ${info.messageId}]`);
     return { success: true, messageId: info.messageId };
   } catch (mailErr) {

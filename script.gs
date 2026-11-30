@@ -168,7 +168,11 @@ function doPost(e) {
 
       var formSlug = (sub.form_slug || "").toString().trim();
       var answers = sub.answers && typeof sub.answers === "object" ? sub.answers : {};
-      var questionList = Array.isArray(sub.questions) ? sub.questions : [];
+      var questionList = Array.isArray(sub.questions) && sub.questions.length > 0 ? sub.questions : [];
+      if (questionList.length === 0) {
+        var questionsByForm = getQuestionsByForm(ss);
+        questionList = questionsByForm[String(sub.form_id)] || questionsByForm[String(formSlug)] || [];
+      }
       var nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || "GMT+5:30", "yyyy-MM-dd HH:mm:ss");
 
       // Extract star rating cleanly
@@ -455,8 +459,12 @@ function getOrCreateStyledSheet(ss, sheetName, headers, headerBgColor) {
   if (lastRow === 0 || isNew) {
     sheet.appendRow(headers);
   } else {
-    // If headers exist, update the header row to modern professional labels
+    // If headers exist, force-update the header row to modern professional labels
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    var lastCol = sheet.getLastColumn();
+    if (lastCol > headers.length) {
+      sheet.getRange(1, headers.length + 1, 1, lastCol - headers.length).clearContent();
+    }
   }
 
   // Header row visual styling
