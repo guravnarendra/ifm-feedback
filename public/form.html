@@ -265,6 +265,10 @@
                 <input
                   type="tel"
                   id="userMobile"
+                  inputmode="numeric"
+                  maxlength="10"
+                  pattern="[0-9]{10}"
+                  oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10)"
                   placeholder="e.g. 9876543210"
                   required
                   class="w-full h-12 pl-10 pr-4 bg-white border-[1.5px] border-[#dbe6e3] rounded-xl text-sm sm:text-base text-[#1b3a5f] placeholder-[#9fb0be] focus:outline-none focus:border-[#2a9d8f] focus:ring-3 focus:ring-[#e0f2ef] transition"
@@ -751,9 +755,9 @@
         document.getElementById('nameError').classList.add('hidden');
       }
 
-      // Validate mobile (10 digits)
+      // Validate mobile (exactly 10 digits)
       const digits = mobile.replace(/\D/g, '');
-      if (!mobile || digits.length < 10) {
+      if (!mobile || digits.length !== 10) {
         const errEl = document.getElementById('mobileError');
         errEl.textContent = 'Please enter a valid 10-digit mobile number';
         errEl.classList.remove('hidden');
