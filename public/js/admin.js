@@ -35,12 +35,20 @@ const SAMPLE_QUESTIONS_TEMPLATE = [
   },
   {
     "id": "q3",
+    "type": "scale",
+    "question": "How confident do you feel now about asking questions and making money decisions?",
+    "minLabel": "1 = Not confident",
+    "maxLabel": "5 = Very confident",
+    "required": true
+  },
+  {
+    "id": "q4",
     "type": "user_ans",
     "question": "What was the most impactful or valuable takeaway from the lectures?",
     "required": true
   },
   {
-    "id": "q4",
+    "id": "q5",
     "type": "user_ans",
     "question": "Any constructive suggestions or improvements for future sessions?",
     "required": false
@@ -672,8 +680,8 @@ function validateQuestionsInput() {
         throw new Error(`Question #${i + 1} must include a non-empty "question" text.`);
       }
       const qType = String(q.type || '').trim().toLowerCase();
-      if (qType !== 'mcq' && qType !== 'msq' && qType !== 'user_ans' && qType !== 'rating' && qType !== 'stars') {
-        throw new Error(`Question #${i + 1} type must be "mcq", "msq", "user_ans", or "rating". Found "${q.type}".`);
+      if (qType !== 'mcq' && qType !== 'msq' && qType !== 'scale' && qType !== 'user_ans' && qType !== 'rating' && qType !== 'stars') {
+        throw new Error(`Question #${i + 1} type must be "mcq", "msq", "scale", "user_ans", or "rating". Found "${q.type}".`);
       }
       q.type = qType;
       if (qType === 'mcq' || qType === 'msq') {
@@ -954,6 +962,7 @@ function renderSubmissions() {
           const qType = String(q.type || '').trim().toLowerCase();
           const isMcq = qType === 'mcq';
           const isMsq = qType === 'msq';
+          const isScale = qType === 'scale';
           const isRating = qType === 'rating' || qType === 'stars';
           const msqItems = isMsq && val !== 'No answer provided'
             ? String(val).split(',').map((s) => s.trim()).filter(Boolean)
@@ -961,7 +970,7 @@ function renderSubmissions() {
           return `
             <div class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/80 text-xs">
               <div class="flex items-center gap-1.5 font-semibold text-zinc-700 mb-1">
-                <i data-lucide="${isRating ? 'star' : isMsq ? 'check-square' : isMcq ? 'radio' : 'file-text'}" class="w-3.5 h-3.5 ${isRating ? 'text-amber-500 fill-amber-500' : isMsq ? 'text-teal-600' : isMcq ? 'text-emerald-500' : 'text-blue-500'} shrink-0"></i>
+                <i data-lucide="${isRating ? 'star' : isScale ? 'sliders-horizontal' : isMsq ? 'check-square' : isMcq ? 'radio' : 'file-text'}" class="w-3.5 h-3.5 ${isRating ? 'text-amber-500 fill-amber-500' : isScale ? 'text-indigo-500' : isMsq ? 'text-teal-600' : isMcq ? 'text-emerald-500' : 'text-blue-500'} shrink-0"></i>
                 <span class="text-zinc-500">Q${idx + 1}:</span>
                 <span class="text-zinc-900">${q.question}</span>
               </div>
@@ -969,6 +978,8 @@ function renderSubmissions() {
                 ${
                   isRating
                     ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold border border-amber-200 text-xs"><i data-lucide="star" class="w-3.5 h-3.5 fill-amber-500 text-amber-500"></i> ${val} Star${val == '1' ? '' : 's'}</span>`
+                    : isScale
+                    ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-bold border border-indigo-200 text-xs">${val} / 5</span>`
                     : isMsq && msqItems.length > 0
                     ? `<div class="flex flex-wrap gap-1.5">${msqItems.map((item) => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 font-bold border border-teal-200 text-xs"><i data-lucide="check" class="w-3 h-3"></i> ${item}</span>`).join('')}</div>`
                     : isMcq

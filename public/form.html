@@ -131,6 +131,31 @@
       border-width: 0 2.2px 2.2px 0;
       transform: rotate(45deg);
     }
+    .scale-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 52px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1b3a5f;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .scale-btn:hover {
+      border-color: #b3c9c4;
+      background: #fbfdfc;
+    }
+    .scale-btn.selected {
+      border-color: var(--teal);
+      background: #eef7f5;
+      color: #2a9d8f;
+      box-shadow: 0 2px 8px rgba(42, 157, 143, 0.12);
+    }
   </style>
 </head>
 <body class="selection:bg-[#2a9d8f] selection:text-white">
@@ -427,6 +452,7 @@
 
         const qType = String(q.type || '').trim().toLowerCase();
         const isRating = qType === 'rating' || qType === 'stars';
+        const isScale = qType === 'scale';
         const isMcq = qType === 'mcq';
         const isMsq = qType === 'msq';
         const requiredBadge = q.required
@@ -457,11 +483,31 @@
               <span id="starRatingLabel_${q.id}" class="mt-2.5 text-xs sm:text-sm font-bold text-[#c9a54a] min-h-[22px] transition-all"></span>
             </div>
           `;
+        } else if (isScale) {
+          const minLabel = q.minLabel || '1 = Not confident';
+          const maxLabel = q.maxLabel || '5 = Very confident';
+          inputHtml = `
+            <div class="mt-4">
+              <div class="grid grid-cols-5 gap-2 sm:gap-3">
+                ${[1, 2, 3, 4, 5].map((val) => `
+                  <button
+                    type="button"
+                    onclick="selectScaleOption(this, '${q.id}', '${val}')"
+                    class="scale-btn scale-option-${q.id}"
+                  >${val}</button>
+                `).join('')}
+              </div>
+              <div class="flex items-center justify-between gap-2 mt-2 text-xs font-medium text-[#5b6b7e]">
+                <span>${minLabel}</span>
+                <span class="text-right">${maxLabel}</span>
+              </div>
+            </div>
+          `;
         } else if (isMcq && Array.isArray(q.options)) {
           inputHtml = `
             <div class="flex flex-col gap-2.5 mt-4">
               ${q.options.map((opt) => `
-                <label onclick="selectMcqOption('${q.id}', '${encodeURIComponent(opt)}')" class="opt mcq-option-${q.id}" data-opt="${encodeURIComponent(opt)}">
+                <label onclick="selectMcqOption(this, '${q.id}')" class="opt mcq-option-${q.id}" data-opt="${encodeURIComponent(opt)}">
                   <div class="check-box shrink-0"></div>
                   <span class="flex-1 min-w-0 break-words text-sm sm:text-base font-semibold text-[#1b3a5f] select-none leading-snug">${opt}</span>
                 </label>
@@ -556,15 +602,30 @@
       if (errEl) errEl.classList.add('hidden');
     }
 
-    function selectMcqOption(questionId, encodedOption) {
-      const option = decodeURIComponent(encodedOption);
+    function selectScaleOption(clickedBtn, questionId, val) {
+      questionAnswers[questionId] = String(val);
+
+      const buttons = document.querySelectorAll(`.scale-option-${questionId}`);
+      buttons.forEach((btn) => {
+        if (btn === clickedBtn) {
+          btn.classList.add('selected');
+        } else {
+          btn.classList.remove('selected');
+        }
+      });
+
+      const errEl = document.getElementById(`err_${questionId}`);
+      if (errEl) errEl.classList.add('hidden');
+    }
+
+    function selectMcqOption(clickedLabel, questionId) {
+      const option = decodeURIComponent(clickedLabel.getAttribute('data-opt'));
       questionAnswers[questionId] = option;
 
       // Update UI selection style
       const labels = document.querySelectorAll(`.mcq-option-${questionId}`);
       labels.forEach((label) => {
-        const isMatch = label.getAttribute('data-opt') === encodedOption;
-        if (isMatch) {
+        if (label === clickedLabel) {
           label.classList.add('selected');
         } else {
           label.classList.remove('selected');
@@ -738,7 +799,7 @@
     function resetFormForNewResponse() {
       questionAnswers = {};
       document.getElementById('personalForm').reset();
-      document.querySelectorAll('.opt.selected').forEach(el => el.classList.remove('selected'));
+      document.querySelectorAll('.opt.selected, .scale-btn.selected').forEach(el => el.classList.remove('selected'));
       document.querySelectorAll('[class*="star-svg-"]').forEach(svg => {
         svg.classList.remove('text-[#c9a54a]');
         svg.classList.add('text-[#dbe6e3]');

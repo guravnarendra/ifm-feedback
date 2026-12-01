@@ -561,8 +561,8 @@ app.post('/api/forms', requireAdminAuth, async (req, res) => {
       return res.status(400).json({ success: false, error: `Question #${i + 1} must have a valid question text.` });
     }
     const qType = String(q.type || '').trim().toLowerCase();
-    if (qType !== 'mcq' && qType !== 'msq' && qType !== 'user_ans' && qType !== 'rating' && qType !== 'stars') {
-      return res.status(400).json({ success: false, error: `Question #${i + 1} type must be "mcq", "msq", "user_ans", or "rating".` });
+    if (qType !== 'mcq' && qType !== 'msq' && qType !== 'scale' && qType !== 'user_ans' && qType !== 'rating' && qType !== 'stars') {
+      return res.status(400).json({ success: false, error: `Question #${i + 1} type must be "mcq", "msq", "scale", "user_ans", or "rating".` });
     }
     q.type = qType;
     if (qType === 'mcq' || qType === 'msq') {
